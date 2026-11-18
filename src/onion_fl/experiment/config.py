@@ -675,6 +675,21 @@ class ExperimentConfig(Strict):
         return value
 
     @model_validator(mode="after")
+    def _attack_fits_the_data(self) -> ExperimentConfig:
+        """An attack restricted to some datasets names datasets of the run."""
+        if self.attack is None:
+            return self
+        unknown = sorted(
+            set(create(attacks, self.attack).datasets or ()) - set(self.data.datasets)
+        )
+        if unknown:
+            raise ValueError(
+                f"attack.datasets: {unknown} are not in data.datasets "
+                f"{sorted(self.data.datasets)}"
+            )
+        return self
+
+    @model_validator(mode="after")
     def _sharing_fits_the_model(self) -> ExperimentConfig:
         policy = create(sharing, self.learning.sharing)
         family = create(models, self.learning.model)
