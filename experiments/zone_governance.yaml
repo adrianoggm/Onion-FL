@@ -10,7 +10,7 @@
 # swell_wesad_flat_lossless: the same links and devices, every edge under one
 # aggregator (fog_all), so no zone holds anything of its own.
 #
-# Arms (12), each one value of the sweep key; per-node aggregators live in
+# Arms (14: 12 and the two controls of the amendment, §10), each one value of the sweep key; per-node aggregators live in
 # the inline topology, so the learning.aggregator override is not used:
 #   clean          flat FedAvg (F0), four fogs FedAvg (H0)
 #   sovereignty    four fogs with the heads kept at each fog (`zone`), and with
@@ -48,7 +48,7 @@ evaluation:
   metrics: [loss, accuracy, macro_f1]
   aggregators: {every: 5}
   global: {every: 1}
-seeds: [0, 1, 2]  # the pilot (pre-registration §6); the main run is 100 onwards
+seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129]  # the main run (pre-registration §6); the pilot used 0-2
 sweep:
   topology,learning.sharing,attack:
     # --- clean ---------------------------------------------------------------
@@ -110,6 +110,19 @@ sweep:
       - *attack
     - [*four_clip, fedavg, null]
     - [*flat_clip, fedavg, null]
+    # amendment (pre-registration §10): the defence at every fog, to separate
+    # the hierarchy from the per-zone policy
+    - - <<: *four
+        name: zg_four_fogs_all_clip
+        fog:
+          defaults: *fog
+          nodes:
+            - {id: fog_a1, home: swell, aggregator: *clip}
+            - {id: fog_a2, home: swell, aggregator: *clip}
+            - {id: fog_b1, home: wesad, aggregator: *clip}
+            - {id: fog_b2, home: wesad, aggregator: *clip}
+      - fedavg
+      - *attack
     # --- per-zone privacy ------------------------------------------------------
     - - <<: *four
         name: zg_four_fogs_wesad_dp
@@ -119,6 +132,18 @@ sweep:
             - {id: fog_a1, home: swell}
             - {id: fog_a2, home: swell}
             - {id: fog_b1, home: wesad, aggregator: &dp {name: dp_fedavg, clip: 1.0, sigma: 0.5}}
+            - {id: fog_b2, home: wesad, aggregator: *dp}
+      - fedavg
+      - null
+    # amendment (pre-registration §10): DP at every fog
+    - - <<: *four
+        name: zg_four_fogs_all_dp
+        fog:
+          defaults: *fog
+          nodes:
+            - {id: fog_a1, home: swell, aggregator: *dp}
+            - {id: fog_a2, home: swell, aggregator: *dp}
+            - {id: fog_b1, home: wesad, aggregator: *dp}
             - {id: fog_b2, home: wesad, aggregator: *dp}
       - fedavg
       - null

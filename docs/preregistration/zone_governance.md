@@ -126,7 +126,7 @@ Each series (SWELL zone, WESAD zone, `overall`) is analysed separately. α = 0.0
   - The confirmatory contrasts whose power at n (`paired_power`, from the pilot's `sd_diff`) is under 0.8 are listed here and in the INDEX as underpowered. Their `inconclusive` verdicts are no evidence of anything.
   - The non-confirmatory contrasts are not powered by the rule. Their power at n is reported.
 - **Main-run seeds:** 100 … 100 + n − 1. They are disjoint from the pilot and the design check, whose runs never enter the confirmatory analysis.
-- **n:** filled in after the pilot.
+- **n = 30**, seeds 100–129. The pilot (`results/zone_governance/pilot/`, 36 runs at `d4d8413`, clean tree) gave a largest `seeds_needed` of 32 (P1 on the SWELL zone, `sd_diff` 0.0385), so n is clamped to 30. Underpowered at n = 30: P1 on the SWELL zone (power 0.78). The other confirmatory contrasts need 2–24 seeds.
 
 ## 7. Exclusions
 
@@ -157,3 +157,21 @@ Each series (SWELL zone, WESAD zone, `overall`) is analysed separately. α = 0.0
   - The WESAD zone scored 0.751 in five of the seven arms. That is the value `techniques_robustness` reported for FedAvg on WESAD with no spread over three seeds. Many WESAD contrasts may therefore have `sd_diff` near 0.
   - Bytes across the WAN: 201 MB in flat against 28 MB in four fogs.
 - **Timing.** A run took 42–73 s of wall time alone on this PC (24 logical cores, other applications open, little free memory). The pilot measures it with 3 workers (§6).
+
+## 10. Amendment (2026-11-19, after the pilot, before the main run)
+
+The pilot's means were seen (§9 and the pilot folder). Nothing of the main run had been run or seen.
+
+- **Two arms added**, the uniform hierarchical policy that §8 left out:
+  - `four_all_clip_attack`: `norm_clip(1.0)` at all four fogs, under the WESAD attack;
+  - `four_all_dp`: `dp_fedavg(C 1.0, σ 0.5)` at all four fogs.
+- **Why.** A1 and P1 compare a per-zone policy in the hierarchy with the same policy in flat, so they mix two changes: the topology and applying the policy to one zone only. The new arms split them.
+- **Four contrasts added, all non-confirmatory.** They do not change the confirmatory contrasts, the margin, the series or the seed rule:
+  - A7 `four_all_clip_attack` − `flat_clip_attack`: the hierarchy, with the same defence everywhere;
+  - A8 `four_wesad_clip_attack` − `four_all_clip_attack`: per zone against everywhere, in the hierarchy;
+  - P4 `four_all_dp` − `flat_dp`: the hierarchy, with DP everywhere;
+  - P5 `four_wesad_dp` − `four_all_dp`: per zone against everywhere, in the hierarchy.
+- **Holm families.** The attack family grows from 6 to 8 contrasts and the privacy family from 3 to 5. That makes the confirmatory A1, A2 and P1 slightly more conservative than in §5.
+- **Seeds.** The new arms were not piloted. n stays 30, the budget, so their power is reported, not planned.
+- **Scope.** 14 arms × 30 seeds = 420 runs. The 12 original arms keep their `config_id`s.
+

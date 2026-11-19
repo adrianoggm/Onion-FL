@@ -61,11 +61,17 @@ CONTRASTS = {
         ("A4", "flat_attack", "flat", False),
         ("A5", "four_wesad_clip_attack", "four_attack", False),
         ("A6", "flat_clip_attack", "flat_attack", False),
+        # amendment (§10): the same defence at every fog
+        ("A7", "four_all_clip_attack", "flat_clip_attack", False),
+        ("A8", "four_wesad_clip_attack", "four_all_clip_attack", False),
     ],
     "privacy": [
         ("P1", "four_wesad_dp", "flat_dp", True),
         ("P2", "four_wesad_dp", "four", False),
         ("P3", "flat_dp", "flat", False),
+        # amendment (§10): DP at every fog
+        ("P4", "four_all_dp", "flat_dp", False),
+        ("P5", "four_wesad_dp", "four_all_dp", False),
     ],
 }
 

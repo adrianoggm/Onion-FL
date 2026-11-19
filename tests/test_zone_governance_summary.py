@@ -75,6 +75,8 @@ def test_every_planned_contrast_names_arms_of_the_experiment() -> None:
         "flat_clip",
         "four_wesad_dp",
         "flat_dp",
+        "four_all_clip_attack",  # the amendment's controls (§10)
+        "four_all_dp",
     }
     planned = [c for study in summary.CONTRASTS.values() for c in study]
     assert {a for _, a, _, _ in planned} | {b for _, _, b, _ in planned} == arms
