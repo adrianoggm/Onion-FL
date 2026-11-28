@@ -69,7 +69,7 @@ class _Objective:
 
     def _fit(self, model: nn.Module, X: np.ndarray) -> np.ndarray:
         """Keeps the pool; the received model's probabilities on it."""
-        X = np.asarray(X, np.float32)
+        X = np.require(X, np.float32, "W")  # writable for torch (pandas 3)
         self.X, self.size = torch.from_numpy(X), len(X)
         if not len(X):
             return np.zeros((0, 0))

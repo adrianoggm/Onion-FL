@@ -6,7 +6,7 @@
 # environment that launches the runs, so that both compute the same bits.
 FROM python:3.11-slim-bookworm
 ARG TORCH="torch>=2.2,<3"
-ARG NUMERIC="numpy>=1.25,<3 pandas>=1.5,<3 scikit-learn>=1.2,<2"
+ARG NUMERIC="numpy>=1.25,<3 pandas>=1.5,<4 scikit-learn>=1.2,<2"
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       iproute2 \
@@ -15,7 +15,7 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
       "$TORCH" \
  && pip install --no-cache-dir $NUMERIC \
       "numpy>=1.25,<3" \
-      "pandas>=1.5,<3" \
+      "pandas>=1.5,<4" \
       "scikit-learn>=1.2,<2" \
       "paho-mqtt>=2.0,<3" \
       "pyyaml>=6,<7" \

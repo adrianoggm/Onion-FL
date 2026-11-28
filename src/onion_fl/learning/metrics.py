@@ -126,7 +126,7 @@ def predict(model: nn.Module, X: np.ndarray) -> np.ndarray:
     was_training = model.training
     model.eval()
     with torch.no_grad():
-        logits = model(torch.from_numpy(np.asarray(X, np.float32))).numpy()
+        logits = model(torch.from_numpy(np.require(X, np.float32, "W"))).numpy()
     model.train(was_training)
     return logits.astype(np.float64)
 

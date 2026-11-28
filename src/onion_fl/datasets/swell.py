@@ -83,7 +83,8 @@ def _coerce_numeric_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         if pd.api.types.is_numeric_dtype(result[col]):
             continue
         series = result[col]
-        if series.dtype == object:
+        # pandas 3 reads text as the `str` dtype, pandas 2 as object
+        if series.dtype == object or pd.api.types.is_string_dtype(series.dtype):
             # Strategy A: direct to_numeric
             a = pd.to_numeric(series, errors="coerce")
             a_nonnull = a.notna().sum()
@@ -404,7 +405,8 @@ def load_swell_dataset(
             col for idx, col in enumerate(feature_columns) if valid_features[idx]
         ]
 
-    unique_subjects = merged_df[subject_col].unique()
+    # an ndarray on pandas 3 too, where unique() of text is an Arrow array
+    unique_subjects = np.asarray(merged_df[subject_col].unique())
     if len(unique_subjects) < 2:
         raise SWELLDatasetError("Not enough subjects to perform a split")
 

@@ -261,8 +261,10 @@ def _gradient_norm(model: Any, data: Any) -> float:
     if not len(data.y):
         return 0.0
     model.eval()  # no dropout: the same model every edge sees
-    X = torch.from_numpy(np.asarray(data.X, np.float32))
-    F.cross_entropy(model(X), torch.from_numpy(np.asarray(data.y, np.int64))).backward()
+    X = torch.from_numpy(np.require(data.X, np.float32, "W"))
+    F.cross_entropy(
+        model(X), torch.from_numpy(np.require(data.y, np.int64, "W"))
+    ).backward()
     grads = [p.grad for p in model.parameters() if p.grad is not None]
     return float(torch.sqrt(sum((g**2).sum() for g in grads))) if grads else 0.0
 

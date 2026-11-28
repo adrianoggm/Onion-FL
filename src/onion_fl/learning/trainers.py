@@ -70,7 +70,10 @@ def frozen_keys(trainer: Any, keys: Iterable[str]) -> list[str]:
 
 
 def _samples(data: Samples) -> tuple[torch.Tensor, torch.Tensor]:
-    X, y = np.asarray(data.X, np.float32), np.asarray(data.y, np.int64)
+    # writable: pandas 3's copy-on-write hands out read-only arrays, which torch
+    # refuses to share (np.require copies only those)
+    X = np.require(data.X, np.float32, "W")
+    y = np.require(data.y, np.int64, "W")
     if len(X) == 0:
         raise TrainError("no samples to train on")
     if len(X) != len(y):
