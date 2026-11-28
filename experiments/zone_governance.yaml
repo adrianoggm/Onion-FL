@@ -1,0 +1,156 @@
+# Pre-registered study, zone governance (issue #291), on SWELL and WESAD. The
+# pre-registration is docs/preregistration/zone_governance.md: the hypotheses,
+# the arms, the metrics and the analysis are there, and this file implements
+# them.
+#
+# Zones. four_fogs_swell_wesad_lossless with the segregated placement
+# (alpha 0): the SWELL zone is fog_a1 and fog_a2 (9 SWELL edges each), the
+# WESAD zone is fog_b1 and fog_b2 (5 WESAD edges each). The WAN is each fog's
+# link to the cloud. The flat equivalent of every arm is
+# swell_wesad_flat_lossless: the same links and devices, every edge under one
+# aggregator (fog_all), so no zone holds anything of its own.
+#
+# Arms (14: 12 and the two controls of the amendment, §10), each one value of the sweep key; per-node aggregators live in
+# the inline topology, so the learning.aggregator override is not used:
+#   clean          flat FedAvg (F0), four fogs FedAvg (H0)
+#   sovereignty    four fogs with the heads kept at each fog (`zone`), and with
+#                  the adapters and the heads kept at each fog (only the trunk
+#                  crosses the WAN)
+#   attack         sign flip (s = 5) by 20 % of the WESAD edges only (2 of 10):
+#                  undefended (flat, four fogs); norm_clip(1.0) at the two
+#                  WESAD fogs only, and at the flat aggregator; and both
+#                  defences without the attack (their cost)
+#   privacy        dp_fedavg (C 1.0, sigma 0.5) at the two WESAD fogs only, and
+#                  at the flat aggregator (global DP, the same epsilon)
+#
+# Training as techniques_robustness and techniques_privacy, whose plugins and
+# bounds this study reuses (SGD, lr 0.3; C = 1.0 is the median edge update norm
+# under FedAvg there), with the segregated placement instead of alpha 0.5.
+#
+#   onion_fl plan experiments/zone_governance.yaml
+#   onion_fl run experiments/zone_governance.yaml --workers 3
+name: zone_governance
+description: Estudio prerregistrado de gobernanza por zona (soberanía, contención de ataques y privacidad por zona) sobre SWELL y WESAD.
+topology: four_fogs_swell_wesad_lossless  # every arm replaces it
+data:
+  datasets:
+    swell: {}
+    wesad: {}
+  roles: {test: 0.2, val: 0.1, local_val: 0.2, local_val_split: class_tail, scaler: global, seed: 0}
+  placement: {name: mixing, alpha: 0.0}
+learning:
+  model: {name: modular_mlp, adapter_width: 64, trunk_hidden: [64, 32], dropout: 0.2}
+  sharing: fedavg
+  trainer: {name: standard, optimizer: sgd, local_epochs: 10, batch_size: 32, lr: 0.3}
+  init: random
+rounds: 20
+evaluation:
+  metrics: [loss, accuracy, macro_f1]
+  aggregators: {every: 5}
+  global: {every: 1}
+seeds: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129]  # the main run (pre-registration §6); the pilot used 0-2
+sweep:
+  topology,learning.sharing,attack:
+    # --- clean ---------------------------------------------------------------
+    - - &flat
+        name: zg_flat
+        levels: [global, fog, edge]
+        root: &root {id: cloud, aggregator: fedavg, server_optimizer: replace, deadline: 300s}
+        fog:
+          defaults: &fog
+            aggregator: fedavg
+            quorum: 1.0
+            deadline: 120s
+            link_up: {transport: mqtt, codec: json, profile: {preset: wifi, loss: 0.0}}
+          nodes: [{id: fog_all}]
+        edge: &edge
+          link_up: {transport: mqtt, codec: json, profile: {preset: 4g, loss: 0.0}}
+          device: {samples_per_second: 2000}
+      - fedavg
+      - null
+    - - &four
+        name: zg_four_fogs
+        levels: [global, fog, edge]
+        root: *root
+        fog:
+          defaults: *fog
+          nodes:
+            - {id: fog_a1, home: swell}
+            - {id: fog_a2, home: swell}
+            - {id: fog_b1, home: wesad}
+            - {id: fog_b2, home: wesad}
+        edge: *edge
+      - fedavg
+      - null
+    # --- sovereignty -----------------------------------------------------------
+    - [*four, {name: zone, level: fog}, null]
+    - [*four, {name: custom, rules: {"adapter.*": "level:fog", "head.*": "level:fog"}}, null]
+    # --- attack containment ----------------------------------------------------
+    - [*flat, fedavg, &attack {name: sign_flip, fraction: 0.2, scale: 5.0, datasets: [wesad]}]
+    - [*four, fedavg, *attack]
+    - - &four_clip
+        <<: *four
+        name: zg_four_fogs_wesad_clip
+        fog:
+          defaults: *fog
+          nodes:
+            - {id: fog_a1, home: swell}
+            - {id: fog_a2, home: swell}
+            - {id: fog_b1, home: wesad, aggregator: &clip {name: norm_clip, bound: 1.0}}
+            - {id: fog_b2, home: wesad, aggregator: *clip}
+      - fedavg
+      - *attack
+    - - &flat_clip
+        <<: *flat
+        name: zg_flat_clip
+        fog:
+          defaults: *fog
+          nodes: [{id: fog_all, aggregator: *clip}]
+      - fedavg
+      - *attack
+    - [*four_clip, fedavg, null]
+    - [*flat_clip, fedavg, null]
+    # amendment (pre-registration §10): the defence at every fog, to separate
+    # the hierarchy from the per-zone policy
+    - - <<: *four
+        name: zg_four_fogs_all_clip
+        fog:
+          defaults: *fog
+          nodes:
+            - {id: fog_a1, home: swell, aggregator: *clip}
+            - {id: fog_a2, home: swell, aggregator: *clip}
+            - {id: fog_b1, home: wesad, aggregator: *clip}
+            - {id: fog_b2, home: wesad, aggregator: *clip}
+      - fedavg
+      - *attack
+    # --- per-zone privacy ------------------------------------------------------
+    - - <<: *four
+        name: zg_four_fogs_wesad_dp
+        fog:
+          defaults: *fog
+          nodes:
+            - {id: fog_a1, home: swell}
+            - {id: fog_a2, home: swell}
+            - {id: fog_b1, home: wesad, aggregator: &dp {name: dp_fedavg, clip: 1.0, sigma: 0.5}}
+            - {id: fog_b2, home: wesad, aggregator: *dp}
+      - fedavg
+      - null
+    # amendment (pre-registration §10): DP at every fog
+    - - <<: *four
+        name: zg_four_fogs_all_dp
+        fog:
+          defaults: *fog
+          nodes:
+            - {id: fog_a1, home: swell, aggregator: *dp}
+            - {id: fog_a2, home: swell, aggregator: *dp}
+            - {id: fog_b1, home: wesad, aggregator: *dp}
+            - {id: fog_b2, home: wesad, aggregator: *dp}
+      - fedavg
+      - null
+    - - <<: *flat
+        name: zg_flat_dp
+        fog:
+          defaults: *fog
+          nodes: [{id: fog_all, aggregator: *dp}]
+      - fedavg
+      - null

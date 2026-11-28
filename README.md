@@ -43,13 +43,14 @@ A framework to experiment with hierarchical federated learning (edge → fog →
 | Studio | ✅ | `onion_fl serve`: the topology library and editor; experiments with their plan and launch; a live run monitor; comparisons between topologies and scenarios per level; and a tutorial with dry-run previews ([§6](#6-observability)) |
 | Continual learning | ✅ / ⚠️ | Every simulated run writes a signed bundle, and a later run continues it exactly (`init: run`). Edges can be fed by streams: rows in time order, a labelled fraction, delayed labels, test-then-train scoring, a replay memory (`none`, `fifo`, `reservoir`, `class_balanced`), and objectives on the rows still waiting for their label (`pseudo_label`, `consistency`), with an audit of every pseudo-label. Triggers open the rounds (`schedule`, `volume`, `drift`, `any`), with drift detected per edge, zone and federation. A promotion policy keeps each round's model as a challenger until the validation streams promote it, with rollback. Each stream edge updates `warm`, `frozen` or `scratch`, the baselines of the continual benchmark, and `scripts/continuum_benchmark.py` measures it. Streams and continual runs also run on real processes; on the `distributed` backend each edge keeps its state on its machine and resumes it when its host restarts, and hosts may join late (C9, so far on containers acting as machines). The Studio shows the versions and their lineage, and its signed controls pause, resume, promote and roll back a live simulation. |
 | gRPC and Flower transports, distributed deployment | ❌ | Planned: gRPC [#196](https://github.com/adrianoggm/Onion-FL/issues/196), Flower [#204](https://github.com/adrianoggm/Onion-FL/issues/204), distributed backend [#199](https://github.com/adrianoggm/Onion-FL/issues/199) (they replace E5 #104 and E6 #105) |
-| Tests | ✅ | 2129 tests. With the datasets in `data/`, a local broker, Docker and the emulated host image ([§9](#9-development-and-ci)), 2126 pass and 3 skip: the SWEET ones, when `data/SWEET` is missing. Without the image, the 5 container runs of the emulated and distributed backends skip too. The CI starts a broker but has no data, so the data-dependent tests skip there |
+| Tests | ✅ | 2160 tests. With the datasets in `data/`, a local broker, Docker and the emulated host image ([§9](#9-development-and-ci)), 2157 pass and 3 skip: the SWEET ones, when `data/SWEET` is missing. Without the image, the 5 container runs of the emulated and distributed backends skip too. The CI starts a broker but has no data, so the data-dependent tests skip there |
 
 ### What the results can and can't support today
 
 - **Twenty experiments of the new framework have run on real data**, all committed in [§7](#7-results). They are the SWELL reference run, a SWELL + WESAD mixing sweep, the comparisons of personalisation, drift, robustness, privacy and server-side techniques, the comparison of two model families, the continuation of a trained model, two stream replays of SWELL + WESAD (without and with a replay memory), the triggers on those streams, the selection of the unlabelled objectives (a null result: nothing could be chosen), the continual benchmark (five baselines chosen on validation, then run on test, with sweeps and a promotion run), a FedAvg reference on 200 FEMNIST writers and LEAF's CNN on the same writers, FLamby's triangle on Fed-Heart-Disease, FedAvg on CIFAR-10 (Dir(0.5) and IID) with an MLP and with NIID-Bench's CNN (the CNN misses NIID-Bench by 15–18 points, most likely for lack of data augmentation), and the same federation over four simulated architectures of the continuum. Most have three seeds (Fed-Heart-Disease and the architectures have five, and the architectures' times come from an uncalibrated infrastructure), so many intervals overlap. A pre-registered pilot on FEMNIST (`sim`, 390 runs) tests whether the factorised predictor picks the wrong federation when a deadline couples participation and data weight.
   - The reference run and the mixing sweep have no strong result. On SWELL, no model beats always predicting "stress" on the held-out subjects. On WESAD, the federated model reaches 0.77 accuracy where centralised logistic regression reaches 0.91.
-  - In the technique comparisons, the clearest effects are on WESAD: FedDyn and SCAFFOLD beat FedAvg under drift, the adaptive server optimizers beat it too, and a strong sign-flip attack collapses FedAvg while norm clipping holds.
+  - In the technique comparisons, rerun with 10 paired seeds ([results/techniques_paired/](results/techniques_paired/INDEX.md)), FedDyn and SCAFFOLD beat FedAvg on WESAD under drift, and SCAFFOLD loses on SWELL. FedAdam, FedYogi and FedAdagrad beat FedAvg on both datasets. APFL's personal model and LG-FedAvg beat it on the edges (all with Holm-adjusted p ≤ 0.04). With 3 seeds, a strong sign-flip attack collapses FedAvg while norm clipping holds.
+  - **Two pre-registered studies of the fog layer** ([docs/fog_layer.md](docs/fog_layer.md)): degradation × topology on WESAD and zone governance on SWELL + WESAD, 30 paired seeds each. The hierarchy gives the same model as flat FedAvg wherever the same updates arrive. It wins on WAN traffic, round time and resilience: strict quorums, fog crashes and cut links with `autonomy`. Per-zone sovereignty and defence cost nothing; per-zone central DP costs the protected zone 0.039.
   - On the streams, no continual baseline learns to tell the classes apart on held-out subjects: every model that keeps updating ends predicting one class. The baselines differ only in how fast they follow the class that is arriving, and replay and the unlabelled rows add nothing measurable at a tenth of the labels.
 - **The multi-dataset stress benchmark** (onion-bench-stress, [§7](#7-results)) ran on four E4 studies plus SWELL + WESAD with five seeds. Plain FedAvg beats the centralised logistic regression on no E4 study; FedBABU and FedDyn beat it on Stress-Predict and narrowly on PhysioNet; on Nurse Stress nothing is far from the majority class, and a model trained only on the laboratory studies transfers poorly to the hospital.
 - **Checking the data found real problems,** now fixed. 999 means "missing" in the SWELL physiology file, for 53% of the heart-rate values, and both the old and the new loaders read it as a value. The facial and physiology joins and the WESAD chest signals `Resp` and `Temp` failed to load. The SWELL posture file has every date a month early, so posture is left out.
@@ -332,7 +333,7 @@ Source: [results/mix_swell_wesad/](results/mix_swell_wesad/INDEX.md), `topology_
 | 0.5 | 0.578 ± 0.043 | 0.777 ± 0.008 | 0.750 ± 0.012 |
 | 1.0 (mixed) | 0.584 ± 0.056 | 0.766 ± 0.030 | 0.736 ± 0.032 |
 
-Placement has no measurable effect with three seeds. On the same subjects, centralised logistic regression gives WESAD 0.913 accuracy and 0.899 macro-F1, and the random forest gives SWELL 0.612 macro-F1. The lossy links cost the cloud 7–11 of its 20 rounds per run, which failed quorum.
+With 10 paired seeds ([results/techniques_paired/](results/techniques_paired/INDEX.md)), placement is equivalent to α = 0.5 within ± 0.02 macro-F1 on SWELL and on both datasets together, and inconclusive on WESAD (power 0.3). On the same subjects, centralised logistic regression gives WESAD 0.913 accuracy and 0.899 macro-F1, and the random forest gives SWELL 0.612 macro-F1. The lossy links cost the cloud 7–11 of its 20 rounds per run, which failed quorum.
 
 ### New framework: personalisation techniques
 
@@ -352,8 +353,8 @@ Source: [results/techniques_personalisation/](results/techniques_personalisation
 
 ¹ These keep groups on the edge, so their global model is not a meaningful score; the INDEX lists the numbers.
 
-- **Who wins on the edges.** APFL's personal model and LG-FedAvg are the only techniques whose edge intervals clear FedAvg's. Ditto's personal model falls in between.
-- **The global model is not hurt.** Ditto, APFL and FedBABU keep it as good as FedAvg's.
+- **Who wins on the edges.** With 10 paired seeds ([results/techniques_paired/](results/techniques_paired/INDEX.md)), APFL's personal model and LG-FedAvg beat FedAvg's trained model on the edges: +0.054 (p_adj 0.004, d_z 2.7) and +0.061 (p_adj 0.012, d_z 2.3). Ditto's personal model gains only +0.019 (p_adj 0.018).
+- **The global model is not hurt.** Ditto and APFL train FedAvg's global model unchanged (the same scores bit for bit). FedBABU is equivalent within ± 0.02.
 - **Edge scores are optimistic.** The held-out rows are close in time to the training rows, so the edge scores are optimistic for every technique alike. They rank the techniques, but don't compare with the global test scores.
 
 ### New framework: non-IID drift techniques
@@ -369,9 +370,12 @@ Source: [results/techniques_drift/](results/techniques_drift/INDEX.md), `topolog
 | FedDyn | 0.593 ± 0.056 | 0.876 ± 0.010 | 0.616 ± 0.046 | 0.055 ± 0.010 |
 | MOON | 0.551 ± 0.078 | 0.754 ± 0.014 | 0.575 ± 0.049 | 0.170 ± 0.063 |
 
-- **On WESAD, FedDyn and SCAFFOLD beat FedAvg in these runs**; the three intervals do not overlap.
-- **On SWELL, no technique separates from FedAvg.**
-- **Over lossy links ([techniques_drift_lossy/](results/techniques_drift_lossy/INDEX.md)) every technique loses, but not alike.** The cloud loses 7–11 of 20 rounds. FedNova and FedDyn hold best on SWELL (0.510 against 0.416 for FedAvg), and FedDyn loses most of its WESAD lead (0.775).
+- **With 10 paired seeds** ([results/techniques_paired/](results/techniques_paired/INDEX.md)):
+  - **On WESAD, FedDyn and SCAFFOLD beat FedAvg**: +0.121 and +0.073 macro-F1, both with p_adj 0.010, and d_z 4.7 and 2.7.
+  - **On SWELL, SCAFFOLD is worse than FedAvg** (−0.080, p_adj 0.010), and FedDyn is inconclusive (+0.036, p_adj 0.065, power 0.25).
+  - **On the edges,** FedDyn is better (+0.032) and SCAFFOLD worse (−0.028).
+  - FedProx, FedNova and MOON are equivalent to FedAvg within ± 0.02 everywhere.
+- **Over lossy links ([techniques_drift_lossy/](results/techniques_drift_lossy/INDEX.md)) every technique loses, but not alike.** The cloud loses 7–11 of 20 rounds. FedNova and FedDyn hold best on SWELL (0.510 against 0.416 for FedAvg), and FedDyn loses most of its WESAD lead (0.775). These runs have 3 seeds and no paired test, so this is descriptive.
 
 ### New framework: robust aggregation under attack
 
@@ -388,6 +392,7 @@ Source: [results/techniques_robustness/](results/techniques_robustness/INDEX.md)
 | Bulyan (f = 1) | 0.587 ± 0.043 | 0.503 ± 0.280 | 0.754 ± 0.014 | 0.213 ± 0.147 |
 | Norm clip (1.0) | 0.589 ± 0.059 | 0.575 ± 0.132 | 0.751 ± 0.000 | 0.777 ± 0.127 |
 
+- **These runs have 3 seeds and no paired test**, so the comparisons below are descriptive (#293 reran only the drift, server, personalisation and placement comparisons).
 - **The strong attack (s = 5) collapses FedAvg**, and the trimmed mean does not stop it.
 - **In these runs, norm clipping is the most stable defence against the strong attack on both datasets.** It keeps SWELL near the clean scenario and avoids the WESAD degradation seen with the other robust aggregators.
 - **The other robust aggregators hold SWELL, but their WESAD scores vary widely between seeds.** The half-widths near 1 are correct for 3 seeds that disagree; the INDEX gives the per-seed values.
@@ -405,7 +410,7 @@ Source: [results/techniques_privacy/](results/techniques_privacy/INDEX.md), comm
 | Local DP, σ = 0.5 | 0.480 ± 0.150 | 0.317 ± 0.080 | 245.9 |
 | Local DP, σ = 1.0 | 0.424 ± 0.072 | 0.391 ± 0.314 | 82.9 |
 
-ε describes the mechanism with C fixed; C was calibrated on the training data without privacy, so it is not an end-to-end guarantee (the INDEX gives the adjacency and denominator). In this configuration, stronger privacy costs a lot of utility, and local DP costs much more than central DP. At the higher noise levels some edges diverge and the cloud loses rounds (up to 18 of 20 with local DP at σ = 1.0).
+These runs have 3 seeds and no paired test, so the comparisons are descriptive. ε describes the mechanism with C fixed; C was calibrated on the training data without privacy, so it is not an end-to-end guarantee (the INDEX gives the adjacency and denominator). In this configuration, stronger privacy costs a lot of utility, and local DP costs much more than central DP. At the higher noise levels some edges diverge and the cloud loses rounds (up to 18 of 20 with local DP at σ = 1.0).
 
 ### New framework: server optimizers and asynchrony
 
@@ -421,7 +426,10 @@ Source: [results/techniques_server/](results/techniques_server/INDEX.md), `topol
 | FedBuff-style buffering at the fogs | 0.417 ± 0.031 | 0.749 ± 0.045 | 12 |
 | FedBuff-style + FedAsync mixing rule | 0.512 ± 0.186 | 0.751 ± 0.000 | 12 |
 
-- **In these runs, FedAdagrad, FedYogi and FedAdam beat FedAvg on WESAD**; the intervals do not overlap. On SWELL they overlap.
+- **With 10 paired seeds** ([results/techniques_paired/](results/techniques_paired/INDEX.md)):
+  - **FedAdagrad, FedYogi and FedAdam beat FedAvg on WESAD** (+0.132, +0.118, +0.084) **and on SWELL** (+0.068, +0.048, +0.058), all with p_adj ≤ 0.016.
+  - FedAvgM helps on WESAD (+0.051) and hurts on SWELL (−0.058).
+  - Both FedBuff-style variants are worse on SWELL (−0.125 and −0.077) and inconclusive on WESAD.
 - **FedBuff-style buffering finishes 20 rounds in 43% less simulated time**, but its per-round score on SWELL is lower; time-to-accuracy is not compared yet. It is a hierarchical adaptation (the fogs buffer, the cloud stays synchronous), not the FedBuff or FedAsync protocol.
 
 ### New framework: the same federation over four architectures
@@ -439,6 +447,40 @@ Source: [results/infrastructure_architectures/](results/infrastructure_architect
 - **In this model of the continuum**, the fogs cut WAN traffic 7× and round time 2.9× against the centralised cloud, slow devices make every round wait (4× B's), and a fog failure costs a round deadline (120 or 300 s) although the failover moves its edges within 5 s.
 - **Decision fidelity between `sim` and `local`** (the logical federations of A and B, commit `76d1bd8`, 5 seeds each): the final models, protocol events and bytes match bit for bit in all 10 pairs, so both backends rank A and B the same on learning (a tie, below the seeds' noise ceiling) and on traffic. They rank them in opposite order on time: the logical `sim` has no compute model and counts link hops, while `local` measures this machine's training, which B spreads over four processes. C and D wait for the emulated backend (I10). The `local` runs had first stalled on MQTT behind Docker Desktop's port forwarding, fixed by giving the transport one connection each way. The INDEX gives the details.
 - **Sim against emulated, with a closed calibration** ([results/fidelity_sim_emulated/](results/fidelity_sim_emulated/INDEX.md), pre-registered, calibration `b55104b3…`, 6 configurations × 5 seeds on other topologies than the calibration's): the protocol matches in all 30 pairs, but the calibrated simulation is still 40–50 % too fast in round time and link latency. It still picks the emulation's best configuration on time, bytes and learning with zero regret, and ranks time with τ-b 0.87. Bytes and models differ only by floating point, yet beyond the pre-registered tolerances.
+
+### New framework: degradation × topology (pre-registered)
+
+Source: [results/degradation_topology/](results/degradation_topology/INDEX.md), commit `b277ac7`, pre-registration [docs/preregistration/degradation_topology.md](docs/preregistration/degradation_topology.md). It is `experiments/degradation_topology_wesad.yaml`: WESAD on a flat, a two-level and a three-level topology × 9 degradation levels (loss, latency, dropout, strict quorum, a fog crash, a WAN partition with and without autonomy), 30 paired seeds, 810 runs. Contrasts against two levels are paired by seed, with Holm and TOST (± 0.02 macro-F1).
+
+- **The final macro-F1 is equivalent across topologies** under nominal conditions, 5 % loss, `4g`, dropout with quorum 0.5, a fog crash and the partition with autonomy.
+- **A strict quorum (K = 1) is where the topology matters.** Flat loses 0.163 macro-F1 against two levels (p_adj 0.002). It loses 17.8 of 20 rounds, against 9.3 for two levels and 0.7 for three.
+- **Flat's gains under 20 % loss (+0.024) and under the partition (+0.037) are not robustness.** They come from which subjects' updates get through.
+- **System cost.** Flat moves about 5× the WAN bytes and is about 15 % slower to the target under clean conditions. Two levels pays a cross-zone failover when a fog crashes; three levels re-parents its edges locally.
+
+### New framework: zone governance (pre-registered)
+
+Source: [results/zone_governance/](results/zone_governance/INDEX.md), commit `34ec046`, pre-registration [docs/preregistration/zone_governance.md](docs/preregistration/zone_governance.md). It is `experiments/zone_governance.yaml`: SWELL + WESAD on four fogs (two per dataset zone) against one flat aggregator, 14 arms, 30 paired seeds, 420 runs.
+
+- **Sovereignty is free.** Keeping the heads, or the adapters and the heads, in each zone is equivalent to flat FedAvg within ± 0.02. Only the trunk crosses the WAN: 21 MB against 201 MB.
+- **A defence at the attacked zone only is as good as a defence everywhere.** The attack is a sign-flip by 2 WESAD edges.
+  - Undefended, it costs the WESAD zone 0.44 and the SWELL zone, which has no attackers, 0.205.
+  - `norm_clip` at the WESAD fogs alone recovers all of it, equivalently to the flat defence, and clips half as many updates.
+- **Per-zone central DP is worse for the zone it protects** (WESAD −0.039 against global DP at the same ε, p_adj 0.001). Global DP costs nothing measurable.
+
+### Synthesis: is the fog layer worth it?
+
+Chapter: [docs/fog_layer.md](docs/fog_layer.md) (#292), built only on the committed results above, the four architectures and the paired technique comparisons.
+
+- **For the system, yes.**
+  - The fog layer cuts WAN traffic 5–7× and rounds are faster.
+  - Learning keeps going under strict quorums, cut links (with `autonomy`) and failed fogs, with three levels the most robust.
+  - Zones can keep model parts or apply their own defence at no cost in accuracy.
+- **For the model, no.** The final macro-F1 is equivalent to flat FedAvg wherever the same updates arrive. Central DP is better over as many updates as possible than per fog.
+- **Not shown:**
+  - calibrated times and bytes (every infrastructure is illustrative);
+  - time to target under loss (underpowered);
+  - a confirmatory study on a richer task than WESAD;
+  - the cost of the extra hosts.
 
 ### New framework: two model families
 
@@ -833,7 +875,8 @@ The workflows run only on release PRs into `main`, to save CI minutes; task PRs 
 | v0.4.0 | ✅ Federated learning techniques as plugins, with comparisons on real data: personalisation ([#147](https://github.com/adrianoggm/Onion-FL/issues/147)), non-IID drift ([#148](https://github.com/adrianoggm/Onion-FL/issues/148)), robustness, attacks and privacy ([#149](https://github.com/adrianoggm/Onion-FL/issues/149)), server optimizers and buffering ([#150](https://github.com/adrianoggm/Onion-FL/issues/150)) |
 | v0.7.0 | ✅ Continual federated learning in simulation ([spec](docs/superpowers/specs/2026-10-04-onion-fl-continuum-design.md)). Model bundle and continuation ([#157](https://github.com/adrianoggm/Onion-FL/issues/157)) ✅, streams with delayed labels ([#158](https://github.com/adrianoggm/Onion-FL/issues/158)) ✅, replay memory ([#159](https://github.com/adrianoggm/Onion-FL/issues/159)) ✅, triggers and continuous federation ([#161](https://github.com/adrianoggm/Onion-FL/issues/161)) ✅, semi-supervision ([#160](https://github.com/adrianoggm/Onion-FL/issues/160)) ✅, versions, promotion and rollback ([#162](https://github.com/adrianoggm/Onion-FL/issues/162)) ✅, and the benchmark ([#163](https://github.com/adrianoggm/Onion-FL/issues/163)) ✅ |
 | v0.8.0 | ✅ Computing-continuum infrastructure: gRPC transport ([#196](https://github.com/adrianoggm/Onion-FL/issues/196)), network emulation ([#195](https://github.com/adrianoggm/Onion-FL/issues/195)), distributed deployment ([#199](https://github.com/adrianoggm/Onion-FL/issues/199)), TLS ([#227](https://github.com/adrianoggm/Onion-FL/issues/227)); fog autonomy ([#289](https://github.com/adrianoggm/Onion-FL/issues/289)) and paired statistics ([#288](https://github.com/adrianoggm/Onion-FL/issues/288)) |
-| Later | Fog-layer studies ([#290](https://github.com/adrianoggm/Onion-FL/issues/290)–[#293](https://github.com/adrianoggm/Onion-FL/issues/293)), general benchmark suite ([#254](https://github.com/adrianoggm/Onion-FL/issues/254)–[#256](https://github.com/adrianoggm/Onion-FL/issues/256)), fidelity against physical infrastructure ([#200](https://github.com/adrianoggm/Onion-FL/issues/200), [#201](https://github.com/adrianoggm/Onion-FL/issues/201)) |
+| v0.9.0 | ✅ Fog-layer studies: degradation × topology ([#290](https://github.com/adrianoggm/Onion-FL/issues/290)) and zone governance ([#291](https://github.com/adrianoggm/Onion-FL/issues/291)), pre-registered with 30 paired seeds; technique claims backed by paired contrasts ([#293](https://github.com/adrianoggm/Onion-FL/issues/293)); the synthesis [docs/fog_layer.md](docs/fog_layer.md) ([#292](https://github.com/adrianoggm/Onion-FL/issues/292)) |
+| Later | General benchmark suite ([#254](https://github.com/adrianoggm/Onion-FL/issues/254)–[#256](https://github.com/adrianoggm/Onion-FL/issues/256)), CIFAR-10 with augmentation ([#294](https://github.com/adrianoggm/Onion-FL/issues/294)), fidelity against physical infrastructure ([#200](https://github.com/adrianoggm/Onion-FL/issues/200), [#201](https://github.com/adrianoggm/Onion-FL/issues/201)) |
 
 ---
 
@@ -848,7 +891,7 @@ The workflows run only on release PRs into `main`, to save CI minutes; task PRs 
 | 2025-12 | OpenTelemetry, Jaeger, Prometheus and Grafana; SWEET baselines |
 | 2026-03 / 04 | `justfile`; `accept`/`strict` stale-update policy; pure-function refactor |
 | 2026-10 | v0.2.0: redesign into a framework (spec in `docs/superpowers/specs/`), old runtime removed; v0.3.0: Onion-FL Studio; v0.4.0: federated learning techniques |
-| 2026-11 | v0.7.0: continual federated learning and the computing continuum; v0.8.0: fog autonomy and paired statistics |
+| 2026-11 | v0.7.0: continual federated learning and the computing continuum; v0.8.0: fog autonomy and paired statistics; v0.9.0: the pre-registered fog-layer studies |
 
 ---
 

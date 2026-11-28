@@ -897,12 +897,17 @@ def _sinks(config: ExperimentConfig) -> list[Any]:
 def malicious_edges(
     config: ExperimentConfig, clients: Sequence[Any], seed: int
 ) -> set[str]:
-    """The seeded ``fraction`` of each dataset's training edges that attack."""
+    """The seeded ``fraction`` of each dataset's training edges that attack;
+    with the attack's ``datasets``, of those datasets only."""
     if config.attack is None:
         return set()
-    fraction = create(attacks, config.attack).fraction
+    attack = create(attacks, config.attack)
+    datasets = {c.dataset for c in clients}
+    if attack.datasets is not None:
+        datasets &= set(attack.datasets)
     chosen: set[str] = set()
-    for dataset in sorted({c.dataset for c in clients}):
+    fraction = attack.fraction
+    for dataset in sorted(datasets):
         ids = sorted(c.id for c in clients if c.dataset == dataset)
         n = int(fraction * len(ids) + 0.5)  # half up: round() is banker's
         if n:

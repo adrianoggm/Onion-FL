@@ -1,0 +1,32 @@
+{
+  "rounds": 20,
+  "finished": true,
+  "t_virtual_end": 20.942252533119508,
+  "wall_seconds": 59.31171000000904,
+  "messages": {
+    "sent": 1764,
+    "bytes": 261145177,
+    "dropped": 0
+  },
+  "quorum_failed": 0,
+  "final": {
+    "global/*": {
+      "round": 20,
+      "accuracy": 0.7075,
+      "loss": 0.7135485862073261,
+      "macro_f1": 0.6216370582150819
+    },
+    "global/swell": {
+      "round": 20,
+      "accuracy": 0.6878980891719745,
+      "loss": 0.5893260838653469,
+      "macro_f1": 0.5863192879228064
+    },
+    "global/wesad": {
+      "round": 20,
+      "accuracy": 0.7790697674418605,
+      "loss": 1.1671051645257156,
+      "macro_f1": 0.7505879869566456
+    }
+  }
+}
