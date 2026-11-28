@@ -346,8 +346,10 @@ def loss_on(model: torch.nn.Module, data: SimpleNamespace) -> float:
     """The cross-entropy of ``model`` over all of ``data``, in eval mode."""
     model.eval()
     with torch.no_grad():
-        logits = model(torch.as_tensor(data.X))
-        return float(torch.nn.functional.cross_entropy(logits, torch.as_tensor(data.y)))
+        X = np.require(data.X, np.float32, "W")  # writable for torch (pandas 3)
+        logits = model(torch.from_numpy(X))
+        y = torch.from_numpy(np.require(data.y, np.int64, "W"))
+        return float(torch.nn.functional.cross_entropy(logits, y))
 
 
 @real
