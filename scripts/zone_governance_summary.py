@@ -203,8 +203,16 @@ def metrics(path: Path) -> dict:
             attackers = list(tags.get("edges") or [])
     f1, acc, rows = zone_scores(path, meta)
     keeps_zone_groups = name.startswith("four_zone")
+    last = summary["final"].get("global/*", {}).get("round")
+    stale = 0
     for zone in ZONES:  # the check of the module docstring
-        reported = summary["final"].get(f"global/{zone}", {}).get("macro_f1")
+        final = summary["final"].get(f"global/{zone}", {})
+        reported = final.get("macro_f1")
+        if final.get("round") != last:
+            # the dataset's last global evaluation predates the final model
+            # (rounds lost under attack): only the rescored model is final
+            stale += 1
+            continue
         if not keeps_zone_groups and not math.isclose(f1[zone], reported, abs_tol=1e-9):
             raise SystemExit(f"{path}: {zone} rescored {f1[zone]}, run has {reported}")
     by_fog = defaultdict(int)
@@ -227,6 +235,7 @@ def metrics(path: Path) -> dict:
         "attackers": ";".join(sorted(attackers)),
         "attackers_by_fog": ";".join(f"{f}:{n}" for f, n in sorted(by_fog.items())),
         "clipped": clipped,
+        "stale_global_eval": stale,
         "wall_seconds": summary.get("wall_seconds"),
         "topology_id": meta["topology_id"],
         "config_id": meta["config_id"],
