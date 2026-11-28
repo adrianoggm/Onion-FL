@@ -1,0 +1,58 @@
+# NIID-Bench's training recipe on CIFAR-10 (issue #294): experiments/cifar10_cnn.yaml
+# with the three things NIID-Bench does and that run did not, set before the runs
+# and not tuned:
+#   - the pixels stay in [0, 1], unstandardised (scaler: none);
+#   - SGD with weight_decay 1e-5 (NIID-Bench's experiments.py, --reg default);
+#   - training-time augmentation: a reflect pad of 4 with a random 32x32 crop and
+#     a random horizontal flip (NIID-Bench's utils.py, get_dataloader); never at
+#     evaluation.
+# Same CNN, partitions, 50 rounds of 10 local epochs, batch 64, lr 0.01, momentum
+# 0.9 and seeds 0-2.
+#
+# The acceptance check: FedAvg within about 3 points of NIID-Bench's CIFAR-10
+# accuracy (Li et al., ICDE 2022, Table 3: 68.2% on Dir(0.5), 70.4% on IID).
+#
+#   onion_fl run experiments/cifar10_cnn_aug.yaml --workers 3
+name: cifar10_cnn_aug
+description: FedAvg con la CNN de NIID-Bench en CIFAR-10 y su receta de entrenamiento (aumento, weight decay, píxeles en [0, 1]).
+topology:
+  name: cifar10_one_server
+  levels: [global, fog, edge]
+  root: {id: cloud, aggregator: fedavg, server_optimizer: replace}
+  fog:
+    defaults:
+      aggregator: fedavg
+      quorum: 1.0
+      link_up: {transport: mqtt, codec: npz, profile: lan}
+    nodes:
+      - {id: server}
+  edge:
+    link_up: {transport: mqtt, codec: npz, profile: lan}
+data:
+  datasets:
+    cifar10: {options: {partition: dirichlet_label, alpha: 0.5, clients: 10}}
+  roles:
+    seed: 0
+    scaler: none
+    overrides:
+      cifar10: {test: [test], val: []}
+learning:
+  model: {name: torch_module, module: niid_bench_cnn}
+  sharing: fedavg
+  trainer:
+    name: standard
+    local_epochs: 10
+    batch_size: 64
+    lr: 0.01
+    optimizer: sgd
+    momentum: 0.9
+    weight_decay: 1.0e-5
+    augment: [pad_crop, hflip]
+  init: random
+rounds: 50
+evaluation:
+  metrics: [loss, accuracy, macro_f1]
+  global: {every: 1}
+seeds: [0, 1, 2]
+sweep:
+  data.datasets.cifar10.options.partition: [dirichlet_label, iid]
