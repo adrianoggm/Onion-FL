@@ -27,11 +27,22 @@ class AttackParams(BaseModel):
         0.2, ge=0, le=1, description="Fracción de edges maliciosos de cada dataset"
     )
     start_round: PositiveInt = Field(1, description="Primera ronda en la que atacan")
+    datasets: list[str] | None = Field(
+        None,
+        min_length=1,
+        description="Datasets cuyos edges atacan; sin ella, todos",
+    )
 
 
 class Attack:
-    def __init__(self, fraction: float = 0.2, start_round: int = 1) -> None:
+    def __init__(
+        self,
+        fraction: float = 0.2,
+        start_round: int = 1,
+        datasets: list[str] | None = None,
+    ) -> None:
         self.fraction, self.start_round = fraction, start_round
+        self.datasets = None if datasets is None else sorted(set(datasets))
 
     def on_data(self, data: Any) -> Any:
         return data

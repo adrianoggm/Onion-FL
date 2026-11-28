@@ -404,6 +404,30 @@ def test_a_malicious_fraction_rounds_half_up(workspace: Path) -> None:
     assert len(malicious_edges(config, clients, 0)) == 3  # 2.5, not banker's 2
 
 
+def test_an_attack_restricted_to_a_dataset_draws_only_its_edges() -> None:
+    from types import SimpleNamespace
+
+    from onion_fl.experiment.runner import malicious_edges
+
+    clients = [SimpleNamespace(id=f"{d}{i}", dataset=d) for d in "ab" for i in range(5)]
+    every = {"name": "sign_flip", "fraction": 0.4}
+    config = SimpleNamespace(attack=every)  # clients of two datasets, not the demo
+    restricted = SimpleNamespace(attack=every | {"datasets": ["b"]})
+
+    chosen = malicious_edges(restricted, clients, 0)
+
+    assert len(chosen) == 2 and all(e.startswith("b") for e in chosen)
+    # the draw of a dataset is its own stream: restricting does not move it
+    assert chosen == {e for e in malicious_edges(config, clients, 0) if e[0] == "b"}
+
+
+def test_an_attack_on_an_unknown_dataset_is_refused(workspace: Path) -> None:
+    attack = {"name": "sign_flip", "datasets": ["nope"]}
+
+    with pytest.raises(ConfigError, match="attack.datasets"):
+        parse_experiment(experiment(workspace, attack=attack))
+
+
 def test_the_data_record_names_the_malicious_edges(workspace: Path) -> None:
     from onion_fl.experiment.runner import _scenario_data, record_data
 

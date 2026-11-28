@@ -59,3 +59,10 @@ def test_every_attack_has_a_fraction_and_a_start_round() -> None:
     for name in attacks.names():
         attack = attacks.create(name, {"fraction": 0.3, "start_round": 2})
         assert (attack.fraction, attack.start_round) == (0.3, 2)
+
+
+def test_every_attack_can_be_restricted_to_some_datasets() -> None:
+    for name in attacks.names():
+        attack = attacks.create(name, {"datasets": ["wesad", "swell", "wesad"]})
+        assert attack.datasets == ["swell", "wesad"]
+    assert attacks.create("sign_flip").datasets is None
