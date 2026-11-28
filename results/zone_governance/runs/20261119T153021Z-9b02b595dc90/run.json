@@ -1,0 +1,367 @@
+{
+  "run_id": "20261119T153021Z-9b02b595dc90",
+  "topology_id": "ff55fe4d2ce1a807f764bcc5205a8d2d4d43ab3d533163a1d13e173a9a6725fa",
+  "config_id": "e0fc05bd978ad288e311c4cc9c83d023453775ad5f23b7f25302032f04e368bc",
+  "backend": "sim",
+  "infrastructure_id": null,
+  "data_id": "9fd573754157d68b111f037ecd891bdb62abcbff1d5e5e818da789dde470257c",
+  "code_version": {
+    "commit": "34ec046d70429b196dde03c9b0c193f649a6c42d",
+    "dirty": false
+  },
+  "seed": 128,
+  "scenario": "topology,learning.sharing,attack=zg_four_fogs(edge={'link_up': {'transport': 'mqtt', 'codec': 'json', 'profile': {'preset': '4g', 'loss': 0.0}}, 'device': {'samples_per_second': 2000}},fog={'defaults': {'aggregator': 'fedavg', 'quorum': 1.0, 'deadline': '120s', 'link_up': {'transport': 'mqtt', 'codec': 'json', 'profile': {'preset': 'wifi', 'loss': 0.0}}}, 'nodes': [{'id': 'fog_a1', 'home': 'swell'}, {'id': 'fog_a2', 'home': 'swell'}, {'id': 'fog_b1', 'home': 'wesad'}, {'id': 'fog_b2', 'home': 'wesad'}]},levels=['global', 'fog', 'edge'],root={'id': 'cloud', 'aggregator': 'fedavg', 'server_optimizer': 'replace', 'deadline': '300s'}),fedavg,None",
+  "host": "2INNDESLP100930",
+  "pid": 11916,
+  "started_at": "2026-11-19T15:30:22.089095+00:00",
+  "status": "finished",
+  "config": {
+    "name": "zone_governance",
+    "description": "Estudio prerregistrado de gobernanza por zona (soberan\u00eda, contenci\u00f3n de ataques y privacidad por zona) sobre SWELL y WESAD.",
+    "topology": {
+      "name": "zg_four_fogs",
+      "levels": [
+        "global",
+        "fog",
+        "edge"
+      ],
+      "root": {
+        "id": "cloud",
+        "aggregator": "fedavg",
+        "server_optimizer": "replace",
+        "deadline": "300s"
+      },
+      "fog": {
+        "defaults": {
+          "aggregator": "fedavg",
+          "quorum": 1.0,
+          "deadline": "120s",
+          "link_up": {
+            "transport": "mqtt",
+            "codec": "json",
+            "profile": {
+              "preset": "wifi",
+              "loss": 0.0
+            }
+          }
+        },
+        "nodes": [
+          {
+            "id": "fog_a1",
+            "home": "swell"
+          },
+          {
+            "id": "fog_a2",
+            "home": "swell"
+          },
+          {
+            "id": "fog_b1",
+            "home": "wesad"
+          },
+          {
+            "id": "fog_b2",
+            "home": "wesad"
+          }
+        ]
+      },
+      "edge": {
+        "link_up": {
+          "transport": "mqtt",
+          "codec": "json",
+          "profile": {
+            "preset": "4g",
+            "loss": 0.0
+          }
+        },
+        "device": {
+          "samples_per_second": 2000
+        }
+      }
+    },
+    "data": {
+      "datasets": {
+        "swell": {
+          "descriptor": null,
+          "options": {}
+        },
+        "wesad": {
+          "descriptor": null,
+          "options": {}
+        }
+      },
+      "roles": {
+        "test": 0.2,
+        "val": 0.1,
+        "overrides": {},
+        "seed": 0,
+        "local_val": 0.2,
+        "local_val_split": "class_tail",
+        "subjects_per_client": 1,
+        "scaler": "global",
+        "impute": "mean",
+        "drop_constant": true
+      },
+      "placement": {
+        "name": "mixing",
+        "alpha": 0.0
+      }
+    },
+    "learning": {
+      "model": {
+        "name": "modular_mlp",
+        "adapter_width": 64,
+        "trunk_hidden": [
+          64,
+          32
+        ],
+        "dropout": 0.2
+      },
+      "sharing": "fedavg",
+      "trainer": {
+        "name": "standard",
+        "optimizer": "sgd",
+        "local_epochs": 10,
+        "batch_size": 32,
+        "lr": 0.3
+      },
+      "init": "random"
+    },
+    "rounds": 20,
+    "evaluation": {
+      "metrics": [
+        "loss",
+        "accuracy",
+        "macro_f1"
+      ],
+      "edge": {
+        "every": null,
+        "models": [
+          "received",
+          "local"
+        ]
+      },
+      "aggregators": {
+        "every": 5,
+        "aggregate_children": true,
+        "holdout": true
+      },
+      "global": {
+        "every": 1
+      }
+    },
+    "runtime": {
+      "mode": "sim",
+      "timeout": 3600.0,
+      "heartbeat": 10.0,
+      "codec": null
+    },
+    "sinks": [],
+    "paths": {
+      "topologies": "topologies",
+      "datasets": "datasets",
+      "runs": "runs",
+      "cache": "data/cache"
+    }
+  },
+  "diagnostic": {
+    "statistic": "label_divergence",
+    "covariance": 0.0,
+    "D": 0.0,
+    "statistics": {
+      "label_divergence": {
+        "covariance": 0.0,
+        "D": 0.0
+      },
+      "gradient_norm": {
+        "covariance": 0.0,
+        "D": 0.0
+      }
+    },
+    "participation": 1.0,
+    "floss": {
+      "participation": 1.0000000000000002,
+      "rounds_factor": 0.9999999999999998
+    },
+    "deadlines": [
+      "cloud",
+      "fog_a1",
+      "fog_a2",
+      "fog_b1",
+      "fog_b2"
+    ],
+    "unknown": [],
+    "edges": {
+      "swell-11": {
+        "p": 1.0,
+        "w": 0.04497354497354497,
+        "label_divergence": 7.99526532668125e-05,
+        "gradient_norm": 0.46665242314338684
+      },
+      "swell-13": {
+        "p": 1.0,
+        "w": 0.0445326278659612,
+        "label_divergence": 0.00011592654087701215,
+        "gradient_norm": 0.3176831603050232
+      },
+      "swell-14": {
+        "p": 1.0,
+        "w": 0.04585537918871252,
+        "label_divergence": 1.4629274107355681e-05,
+        "gradient_norm": 0.3259269595146179
+      },
+      "swell-15": {
+        "p": 1.0,
+        "w": 0.0427689594356261,
+        "label_divergence": 0.00025977161188247937,
+        "gradient_norm": 0.3032260239124298
+      },
+      "swell-16": {
+        "p": 1.0,
+        "w": 0.04585537918871252,
+        "label_divergence": 1.4629274107355681e-05,
+        "gradient_norm": 0.8359439373016357
+      },
+      "swell-17": {
+        "p": 1.0,
+        "w": 0.04585537918871252,
+        "label_divergence": 1.4629274107355681e-05,
+        "gradient_norm": 0.32995060086250305
+      },
+      "swell-20": {
+        "p": 1.0,
+        "w": 0.04585537918871252,
+        "label_divergence": 1.4629274107355681e-05,
+        "gradient_norm": 0.33030185103416443
+      },
+      "swell-21": {
+        "p": 1.0,
+        "w": 0.03747795414462081,
+        "label_divergence": 0.010910406193468739,
+        "gradient_norm": 0.20745909214019775
+      },
+      "swell-22": {
+        "p": 1.0,
+        "w": 0.0445326278659612,
+        "label_divergence": 1.6905772027487297e-05,
+        "gradient_norm": 0.3259676992893219
+      },
+      "swell-23": {
+        "p": 1.0,
+        "w": 0.04585537918871252,
+        "label_divergence": 1.4629274107355681e-05,
+        "gradient_norm": 0.3338225185871124
+      },
+      "swell-24": {
+        "p": 1.0,
+        "w": 0.04585537918871252,
+        "label_divergence": 1.4629274107355681e-05,
+        "gradient_norm": 0.32996273040771484
+      },
+      "swell-3": {
+        "p": 1.0,
+        "w": 0.0445326278659612,
+        "label_divergence": 0.0011631861519100783,
+        "gradient_norm": 0.36900079250335693
+      },
+      "swell-4": {
+        "p": 1.0,
+        "w": 0.045414462081128745,
+        "label_divergence": 0.0001873013657461859,
+        "gradient_norm": 0.3342186510562897
+      },
+      "swell-5": {
+        "p": 1.0,
+        "w": 0.04409171075837742,
+        "label_divergence": 0.00020371628000291457,
+        "gradient_norm": 0.3439985513687134
+      },
+      "swell-6": {
+        "p": 1.0,
+        "w": 0.0445326278659612,
+        "label_divergence": 0.00011592654087701215,
+        "gradient_norm": 0.31620416045188904
+      },
+      "swell-7": {
+        "p": 1.0,
+        "w": 0.04585537918871252,
+        "label_divergence": 1.4629274107355681e-05,
+        "gradient_norm": 0.3334760069847107
+      },
+      "swell-8": {
+        "p": 1.0,
+        "w": 0.041005291005291,
+        "label_divergence": 3.382211599896887e-05,
+        "gradient_norm": 0.32779058814048767
+      },
+      "swell-9": {
+        "p": 1.0,
+        "w": 0.0427689594356261,
+        "label_divergence": 0.0009322083130209116,
+        "gradient_norm": 0.3597307503223419
+      },
+      "wesad-S13": {
+        "p": 1.0,
+        "w": 0.020282186948853614,
+        "label_divergence": 1.8956414659254944e-05,
+        "gradient_norm": 0.36796796321868896
+      },
+      "wesad-S14": {
+        "p": 1.0,
+        "w": 0.020282186948853614,
+        "label_divergence": 1.8956414659254944e-05,
+        "gradient_norm": 0.3329537510871887
+      },
+      "wesad-S15": {
+        "p": 1.0,
+        "w": 0.02072310405643739,
+        "label_divergence": 0.00026153385947247365,
+        "gradient_norm": 0.35412654280662537
+      },
+      "wesad-S16": {
+        "p": 1.0,
+        "w": 0.020282186948853614,
+        "label_divergence": 1.8956414659254944e-05,
+        "gradient_norm": 0.5181254148483276
+      },
+      "wesad-S17": {
+        "p": 1.0,
+        "w": 0.021164021164021163,
+        "label_divergence": 0.0012769059675117253,
+        "gradient_norm": 0.3719243109226227
+      },
+      "wesad-S2": {
+        "p": 1.0,
+        "w": 0.019400352733686066,
+        "label_divergence": 0.00021411029494812495,
+        "gradient_norm": 0.42131298780441284
+      },
+      "wesad-S3": {
+        "p": 1.0,
+        "w": 0.01984126984126984,
+        "label_divergence": 5.033533547238022e-05,
+        "gradient_norm": 0.3530215919017792
+      },
+      "wesad-S5": {
+        "p": 1.0,
+        "w": 0.01984126984126984,
+        "label_divergence": 0.000672262433975019,
+        "gradient_norm": 0.4192512631416321
+      },
+      "wesad-S8": {
+        "p": 1.0,
+        "w": 0.02072310405643739,
+        "label_divergence": 0.00026153385947247365,
+        "gradient_norm": 0.2976950407028198
+      },
+      "wesad-S9": {
+        "p": 1.0,
+        "w": 0.01984126984126984,
+        "label_divergence": 0.000672262433975019,
+        "gradient_norm": 0.39750581979751587
+      }
+    },
+    "seconds": 0.1666589000087697
+  },
+  "finished_at": "2026-11-19T15:31:16.380866+00:00",
+  "run_hash": "b591410f254573d1ce94c61e7dbdd752fd45fc6e18e150b19ac494289e4cd4db"
+}
