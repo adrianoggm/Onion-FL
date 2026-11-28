@@ -50,6 +50,7 @@ A framework to experiment with hierarchical federated learning (edge → fog →
 - **Twenty experiments of the new framework have run on real data**, all committed in [§7](#7-results). They are the SWELL reference run, a SWELL + WESAD mixing sweep, the comparisons of personalisation, drift, robustness, privacy and server-side techniques, the comparison of two model families, the continuation of a trained model, two stream replays of SWELL + WESAD (without and with a replay memory), the triggers on those streams, the selection of the unlabelled objectives (a null result: nothing could be chosen), the continual benchmark (five baselines chosen on validation, then run on test, with sweeps and a promotion run), a FedAvg reference on 200 FEMNIST writers and LEAF's CNN on the same writers, FLamby's triangle on Fed-Heart-Disease, FedAvg on CIFAR-10 (Dir(0.5) and IID) with an MLP and with NIID-Bench's CNN (the CNN misses NIID-Bench by 15–18 points, most likely for lack of data augmentation), and the same federation over four simulated architectures of the continuum. Most have three seeds (Fed-Heart-Disease and the architectures have five, and the architectures' times come from an uncalibrated infrastructure), so many intervals overlap. A pre-registered pilot on FEMNIST (`sim`, 390 runs) tests whether the factorised predictor picks the wrong federation when a deadline couples participation and data weight.
   - The reference run and the mixing sweep have no strong result. On SWELL, no model beats always predicting "stress" on the held-out subjects. On WESAD, the federated model reaches 0.77 accuracy where centralised logistic regression reaches 0.91.
   - In the technique comparisons, rerun with 10 paired seeds ([results/techniques_paired/](results/techniques_paired/INDEX.md)), FedDyn and SCAFFOLD beat FedAvg on WESAD under drift, and SCAFFOLD loses on SWELL. FedAdam, FedYogi and FedAdagrad beat FedAvg on both datasets. APFL's personal model and LG-FedAvg beat it on the edges (all with Holm-adjusted p ≤ 0.04). With 3 seeds, a strong sign-flip attack collapses FedAvg while norm clipping holds.
+  - **Two pre-registered studies of the fog layer** ([docs/fog_layer.md](docs/fog_layer.md)): degradation × topology on WESAD and zone governance on SWELL + WESAD, 30 paired seeds each. The hierarchy gives the same model as flat FedAvg wherever the same updates arrive. It wins on WAN traffic, round time and resilience: strict quorums, fog crashes and cut links with `autonomy`. Per-zone sovereignty and defence cost nothing; per-zone central DP costs the protected zone 0.039.
   - On the streams, no continual baseline learns to tell the classes apart on held-out subjects: every model that keeps updating ends predicting one class. The baselines differ only in how fast they follow the class that is arriving, and replay and the unlabelled rows add nothing measurable at a tenth of the labels.
 - **The multi-dataset stress benchmark** (onion-bench-stress, [§7](#7-results)) ran on four E4 studies plus SWELL + WESAD with five seeds. Plain FedAvg beats the centralised logistic regression on no E4 study; FedBABU and FedDyn beat it on Stress-Predict and narrowly on PhysioNet; on Nurse Stress nothing is far from the majority class, and a model trained only on the laboratory studies transfers poorly to the hospital.
 - **Checking the data found real problems,** now fixed. 999 means "missing" in the SWELL physiology file, for 53% of the heart-rate values, and both the old and the new loaders read it as a value. The facial and physiology joins and the WESAD chest signals `Resp` and `Temp` failed to load. The SWELL posture file has every date a month early, so posture is left out.
@@ -446,6 +447,40 @@ Source: [results/infrastructure_architectures/](results/infrastructure_architect
 - **In this model of the continuum**, the fogs cut WAN traffic 7× and round time 2.9× against the centralised cloud, slow devices make every round wait (4× B's), and a fog failure costs a round deadline (120 or 300 s) although the failover moves its edges within 5 s.
 - **Decision fidelity between `sim` and `local`** (the logical federations of A and B, commit `76d1bd8`, 5 seeds each): the final models, protocol events and bytes match bit for bit in all 10 pairs, so both backends rank A and B the same on learning (a tie, below the seeds' noise ceiling) and on traffic. They rank them in opposite order on time: the logical `sim` has no compute model and counts link hops, while `local` measures this machine's training, which B spreads over four processes. C and D wait for the emulated backend (I10). The `local` runs had first stalled on MQTT behind Docker Desktop's port forwarding, fixed by giving the transport one connection each way. The INDEX gives the details.
 - **Sim against emulated, with a closed calibration** ([results/fidelity_sim_emulated/](results/fidelity_sim_emulated/INDEX.md), pre-registered, calibration `b55104b3…`, 6 configurations × 5 seeds on other topologies than the calibration's): the protocol matches in all 30 pairs, but the calibrated simulation is still 40–50 % too fast in round time and link latency. It still picks the emulation's best configuration on time, bytes and learning with zero regret, and ranks time with τ-b 0.87. Bytes and models differ only by floating point, yet beyond the pre-registered tolerances.
+
+### New framework: degradation × topology (pre-registered)
+
+Source: [results/degradation_topology/](results/degradation_topology/INDEX.md), commit `b277ac7`, pre-registration [docs/preregistration/degradation_topology.md](docs/preregistration/degradation_topology.md). It is `experiments/degradation_topology_wesad.yaml`: WESAD on a flat, a two-level and a three-level topology × 9 degradation levels (loss, latency, dropout, strict quorum, a fog crash, a WAN partition with and without autonomy), 30 paired seeds, 810 runs. Contrasts against two levels are paired by seed, with Holm and TOST (± 0.02 macro-F1).
+
+- **The final macro-F1 is equivalent across topologies** under nominal conditions, 5 % loss, `4g`, dropout with quorum 0.5, a fog crash and the partition with autonomy.
+- **A strict quorum (K = 1) is where the topology matters.** Flat loses 0.163 macro-F1 against two levels (p_adj 0.002). It loses 17.8 of 20 rounds, against 9.3 for two levels and 0.7 for three.
+- **Flat's gains under 20 % loss (+0.024) and under the partition (+0.037) are not robustness.** They come from which subjects' updates get through.
+- **System cost.** Flat moves about 5× the WAN bytes and is about 15 % slower to the target under clean conditions. Two levels pays a cross-zone failover when a fog crashes; three levels re-parents its edges locally.
+
+### New framework: zone governance (pre-registered)
+
+Source: [results/zone_governance/](results/zone_governance/INDEX.md), commit `34ec046`, pre-registration [docs/preregistration/zone_governance.md](docs/preregistration/zone_governance.md). It is `experiments/zone_governance.yaml`: SWELL + WESAD on four fogs (two per dataset zone) against one flat aggregator, 14 arms, 30 paired seeds, 420 runs.
+
+- **Sovereignty is free.** Keeping the heads, or the adapters and the heads, in each zone is equivalent to flat FedAvg within ± 0.02. Only the trunk crosses the WAN: 21 MB against 201 MB.
+- **A defence at the attacked zone only is as good as a defence everywhere.** The attack is a sign-flip by 2 WESAD edges.
+  - Undefended, it costs the WESAD zone 0.44 and the SWELL zone, which has no attackers, 0.205.
+  - `norm_clip` at the WESAD fogs alone recovers all of it, equivalently to the flat defence, and clips half as many updates.
+- **Per-zone central DP is worse for the zone it protects** (WESAD −0.039 against global DP at the same ε, p_adj 0.001). Global DP costs nothing measurable.
+
+### Synthesis: is the fog layer worth it?
+
+Chapter: [docs/fog_layer.md](docs/fog_layer.md) (#292), built only on the committed results above, the four architectures and the paired technique comparisons.
+
+- **For the system, yes.**
+  - The fog layer cuts WAN traffic 5–7× and rounds are faster.
+  - Learning keeps going under strict quorums, cut links (with `autonomy`) and failed fogs, with three levels the most robust.
+  - Zones can keep model parts or apply their own defence at no cost in accuracy.
+- **For the model, no.** The final macro-F1 is equivalent to flat FedAvg wherever the same updates arrive. Central DP is better over as many updates as possible than per fog.
+- **Not shown:**
+  - calibrated times and bytes (every infrastructure is illustrative);
+  - time to target under loss (underpowered);
+  - a confirmatory study on a richer task than WESAD;
+  - the cost of the extra hosts.
 
 ### New framework: two model families
 
