@@ -44,6 +44,7 @@ from pathlib import Path
 import flwr
 import numpy as np
 from flwr.app import (
+    Array,
     ArrayRecord,
     Context,
     Message,
@@ -102,6 +103,41 @@ class LocalGrid(Grid):
             self.messages += 2
             replies.append(reply)
         return replies
+
+
+class FedAvg64(FedAvg):
+    """Flower's FedAvg with only the sum of its aggregation in float64.
+
+    A diagnostic (docs/benchmarks.md): ``aggregate_arrayrecords`` sums the
+    weighted arrays in float32, in reply order; this computes Onion-FL's
+    ``fedavg`` instead, in float64 by client and cast back. Sampling, weights
+    and the round loop stay Flower's.
+    """
+
+    def aggregate_train(self, server_round, replies):
+        valid, _ = self._check_and_log_replies(replies, is_train=True)
+        if not valid:
+            return None, None
+        # Onion-FL's order and formula: by client, sum(w * x) / sum(w).
+        valid = sorted(valid, key=lambda m: m.metadata.src_node_id)
+        contents = [m.content for m in valid]
+        weights = np.array(
+            [
+                float(next(iter(c.metric_records.values()))[self.weighted_by_key])
+                for c in contents
+            ]
+        )
+        records = [next(iter(c.array_records.values())) for c in contents]
+        arrays = {}
+        for key in records[0]:
+            values = [r[key].numpy() for r in records]
+            stacked = np.stack([v.astype(np.float64) for v in values])
+            shape = (-1,) + (1,) * (stacked.ndim - 1)
+            mean = (stacked * weights.reshape(shape)).sum(axis=0) / weights.sum()
+            arrays[key] = Array(mean.astype(values[0].dtype))
+        return ArrayRecord(arrays), self.train_metrics_aggr_fn(
+            contents, self.weighted_by_key
+        )
 
 
 def client_app(spec, trainer_rng: np.random.Generator) -> ClientApp:
@@ -219,7 +255,7 @@ def run_onion(scenario) -> tuple[dict, dict, dict]:
     return curve, final, facts
 
 
-def run_flower(scenario) -> tuple[dict, dict, dict]:
+def run_flower(scenario, aggregate: str = "float32") -> tuple[dict, dict, dict]:
     """The scenario under Flower's FedAvg loop: global curve, final model, facts."""
     config = scenario.config
     topology, split, placement, digests = _scenario_data(scenario)
@@ -257,7 +293,7 @@ def run_flower(scenario) -> tuple[dict, dict, dict]:
     # What a SuperLink would stamp on each message: one run, sent by the server.
     TaskIdentity.run_id, TaskIdentity.node_id, TaskIdentity.task_id = 0, 0, 0
     random.seed(scenario.seed)  # Flower samples nodes with Python's random
-    strategy = FedAvg(
+    strategy = (FedAvg if aggregate == "float32" else FedAvg64)(
         fraction_train=1.0,
         fraction_evaluate=0.0,
         min_train_nodes=len(trainers),
@@ -272,6 +308,7 @@ def run_flower(scenario) -> tuple[dict, dict, dict]:
     )
     facts = {
         "flwr": flwr.__version__,
+        "aggregate": aggregate,
         "data": digests,
         "wall_seconds": time.perf_counter() - start,
         "messages": {"sent": grid.messages, "bytes": grid.bytes},
@@ -289,12 +326,20 @@ def main() -> None:
     parser.add_argument("--scenario", default=None)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--aggregate",
+        choices=("float32", "float64"),
+        default="float32",
+        help="flower: float64 sums the aggregation in float64 (a diagnostic)",
+    )
     args = parser.parse_args()
 
     code = _commit()
     scenario = _scenario(args.experiment, args.scenario, args.seed)
-    run = run_onion if args.framework == "onion" else run_flower
-    curve, final, facts = run(scenario)
+    if args.framework == "onion":
+        curve, final, facts = run_onion(scenario)
+    else:
+        curve, final, facts = run_flower(scenario, args.aggregate)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     np.savez(out / "model.npz", **final)
