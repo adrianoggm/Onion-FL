@@ -1,0 +1,26 @@
+{
+  "rounds": 50,
+  "finished": true,
+  "t_virtual_end": 0.6324000887774637,
+  "wall_seconds": 2876.6996679999866,
+  "messages": {
+    "sent": 1236,
+    "bytes": 288895129,
+    "dropped": 0
+  },
+  "quorum_failed": 0,
+  "final": {
+    "global/*": {
+      "round": 50,
+      "accuracy": 0.6393,
+      "loss": 1.0212586561221124,
+      "macro_f1": 0.6389496326186971
+    },
+    "global/cifar10": {
+      "round": 50,
+      "accuracy": 0.6393,
+      "loss": 1.0212586561221124,
+      "macro_f1": 0.6389496326186971
+    }
+  }
+}

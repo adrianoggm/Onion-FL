@@ -1,0 +1,235 @@
+{
+  "run_id": "20261129T003144Z-5715d195ff8e",
+  "topology_id": "60f08e8ddbcfa14cc1e8f3aacbffc97e7a2765ee375a4c063b7a7333953289ee",
+  "config_id": "8883df246a2fd7c7330a506f9aad88cd58c8083aec9000c0516ba2653a3cf1c9",
+  "backend": "sim",
+  "infrastructure_id": null,
+  "data_id": "44a91b813d3dab9641d6d0782b5a9c21559099c35ea8cf6bc3e873ea235d22fe",
+  "code_version": {
+    "commit": "1ea37a0b51566ce5d5d8e990be234f161f565920",
+    "dirty": false
+  },
+  "seed": 0,
+  "scenario": "data.datasets.cifar10.options.partition=iid",
+  "started_at": "2026-11-29T00:31:44.363293+00:00",
+  "status": "finished",
+  "config": {
+    "name": "cifar10_cnn_aug",
+    "description": "FedAvg con la CNN de NIID-Bench en CIFAR-10 y su receta de entrenamiento (aumento, weight decay, p\u00edxeles en [0, 1]).",
+    "topology": {
+      "name": "cifar10_one_server",
+      "levels": [
+        "global",
+        "fog",
+        "edge"
+      ],
+      "root": {
+        "id": "cloud",
+        "aggregator": "fedavg",
+        "server_optimizer": "replace"
+      },
+      "fog": {
+        "defaults": {
+          "aggregator": "fedavg",
+          "quorum": 1.0,
+          "link_up": {
+            "transport": "mqtt",
+            "codec": "npz",
+            "profile": "lan"
+          }
+        },
+        "nodes": [
+          {
+            "id": "server"
+          }
+        ]
+      },
+      "edge": {
+        "link_up": {
+          "transport": "mqtt",
+          "codec": "npz",
+          "profile": "lan"
+        }
+      }
+    },
+    "data": {
+      "datasets": {
+        "cifar10": {
+          "descriptor": null,
+          "options": {
+            "partition": "iid",
+            "alpha": 0.5,
+            "clients": 10
+          }
+        }
+      },
+      "roles": {
+        "test": 0.2,
+        "val": 0.0,
+        "overrides": {
+          "cifar10": {
+            "test": [
+              "test"
+            ],
+            "val": [],
+            "exclude": []
+          }
+        },
+        "seed": 0,
+        "local_val": 0.0,
+        "subjects_per_client": 1,
+        "scaler": "none",
+        "impute": "mean",
+        "drop_constant": true
+      },
+      "placement": {
+        "name": "mixing",
+        "alpha": 0.0
+      }
+    },
+    "learning": {
+      "model": {
+        "name": "torch_module",
+        "module": "niid_bench_cnn"
+      },
+      "sharing": "fedavg",
+      "trainer": {
+        "name": "standard",
+        "local_epochs": 10,
+        "batch_size": 64,
+        "lr": 0.01,
+        "optimizer": "sgd",
+        "momentum": 0.9,
+        "weight_decay": 1e-05,
+        "augment": [
+          "pad_crop",
+          "hflip"
+        ]
+      },
+      "init": "random"
+    },
+    "rounds": 50,
+    "evaluation": {
+      "metrics": [
+        "loss",
+        "accuracy",
+        "macro_f1"
+      ],
+      "edge": {
+        "every": null,
+        "models": [
+          "received",
+          "local"
+        ]
+      },
+      "aggregators": {
+        "every": null,
+        "aggregate_children": true,
+        "holdout": true
+      },
+      "global": {
+        "every": 1
+      }
+    },
+    "runtime": {
+      "mode": "sim",
+      "timeout": 3600.0,
+      "heartbeat": 10.0,
+      "codec": null
+    },
+    "sinks": [],
+    "paths": {
+      "topologies": "topologies",
+      "datasets": "datasets",
+      "runs": "runs",
+      "cache": "data/cache"
+    }
+  },
+  "diagnostic": {
+    "statistic": "label_divergence",
+    "covariance": 0.0,
+    "D": 0.0,
+    "statistics": {
+      "label_divergence": {
+        "covariance": 0.0,
+        "D": 0.0
+      },
+      "gradient_norm": {
+        "covariance": 0.0,
+        "D": 0.0
+      }
+    },
+    "participation": 1.0,
+    "floss": {
+      "participation": 0.9999999999999999,
+      "rounds_factor": 1.0000000000000002
+    },
+    "deadlines": [],
+    "unknown": [],
+    "edges": {
+      "cifar10-client_0": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0006525983458093272,
+        "gradient_norm": 0.037820491939783096
+      },
+      "cifar10-client_1": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.00020668114633132424,
+        "gradient_norm": 0.03531226888298988
+      },
+      "cifar10-client_2": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0008793260151982981,
+        "gradient_norm": 0.042151693254709244
+      },
+      "cifar10-client_3": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.000528363859763461,
+        "gradient_norm": 0.0346238873898983
+      },
+      "cifar10-client_4": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0014206786958881413,
+        "gradient_norm": 0.0327303372323513
+      },
+      "cifar10-client_5": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0009358233568868338,
+        "gradient_norm": 0.041093096137046814
+      },
+      "cifar10-client_6": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0007974177386627971,
+        "gradient_norm": 0.03855752944946289
+      },
+      "cifar10-client_7": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0005429366567730417,
+        "gradient_norm": 0.034392233937978745
+      },
+      "cifar10-client_8": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0011711126323004648,
+        "gradient_norm": 0.04239609092473984
+      },
+      "cifar10-client_9": {
+        "p": 1.0,
+        "w": 0.1,
+        "label_divergence": 0.0008835825584185813,
+        "gradient_norm": 0.03870038688182831
+      }
+    },
+    "seconds": 2.856186199991498
+  },
+  "finished_at": "2026-11-29T01:19:22.351707+00:00",
+  "run_hash": "d760a821939ac2f1b3666b7422a289b288597de72801c04c49e310ff02a16821"
+}

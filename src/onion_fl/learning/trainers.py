@@ -52,6 +52,49 @@ def batches_of(n: int, batch_size: int, rng: np.random.Generator) -> list[np.nda
     return [order[i : i + batch_size] for i in range(0, n, batch_size)]
 
 
+AUGMENTATIONS = ("pad_crop", "hflip")
+
+
+def augment(
+    model: nn.Module, x: torch.Tensor, kinds: Sequence[str], rng: np.random.Generator
+) -> torch.Tensor:
+    """A training batch of images, randomly cropped and/or flipped (NIID-Bench).
+
+    ``pad_crop`` reflect-pads by 4 and crops back at a random offset; ``hflip``
+    mirrors half the images. The draws come from the node's ``rng``, so a seed
+    gives the same batches; evaluation never calls this.
+    """
+    if not kinds:
+        return x
+    shape = tuple(getattr(model, "input_shape", ()))
+    if len(shape) != 3 or x.shape[1] != np.prod(shape):
+        raise TrainError(
+            f"augment needs a torch_module with input_shape (C, H, W) over all "
+            f"the columns, got {shape or 'none'} for {x.shape[1]} columns"
+        )
+    n, (c, h, w) = len(x), shape
+    img = x.reshape(n, c, h, w)
+    if "pad_crop" in kinds:
+        pad = 4  # ponytail: NIID-Bench's fixed padding; an option if another dataset needs it
+        padded = F.pad(img, (pad, pad, pad, pad), mode="reflect")
+        rows = torch.as_tensor(rng.integers(0, 2 * pad + 1, n))[:, None] + torch.arange(
+            h
+        )
+        cols = torch.as_tensor(rng.integers(0, 2 * pad + 1, n))[:, None] + torch.arange(
+            w
+        )
+        img = padded[
+            torch.arange(n)[:, None, None, None],
+            torch.arange(c)[None, :, None, None],
+            rows[:, None, :, None],
+            cols[:, None, None, :],
+        ]
+    if "hflip" in kinds:
+        flip = torch.as_tensor(rng.random(n) < 0.5)[:, None, None, None]
+        img = torch.where(flip, img.flip(-1), img)
+    return img.reshape(n, -1)
+
+
 def trainable(model: nn.Module, frozen: Sequence[str]) -> list[str]:
     """Parameter names whose group matches none of the ``frozen`` names or patterns."""
     return [
@@ -148,6 +191,12 @@ class StandardParams(BaseModel):
         default_factory=dict,
         description="Factor del lr por grupo, por nombre o patrón (trunk*: 0.1); "
         "para no entrenar un grupo, frozen",
+    )
+    augment: list[Literal["pad_crop", "hflip"]] = Field(
+        default_factory=list,
+        description="Aumento de imágenes solo al entrenar (torch_module con entrada "
+        "(C, H, W)): pad_crop (relleno reflejado de 4 y recorte aleatorio), hflip "
+        "(volteo horizontal)",
     )
 
     @model_validator(mode="after")
@@ -314,9 +363,10 @@ class Standard:
                 )
                 for idx, chunk in zip(order, chunks, strict=True):
                     optimizer.zero_grad()
-                    loss = F.cross_entropy(model(xs[idx]), ys[idx])
+                    xb = augment(model, xs[idx], p.augment, rng)
+                    loss = F.cross_entropy(model(xb), ys[idx])
                     total += float(loss.item()) * len(idx)
-                    extra = self._batch_term(model, xs[idx])
+                    extra = self._batch_term(model, xb)
                     if pool:  # the reported loss stays the supervised one
                         extra = extra + unlabelled.term(model, chunk)
                     (loss + self._penalty(model, received, names) + extra).backward()
@@ -469,7 +519,8 @@ class APFL(Standard):
             for _ in range(p.local_epochs):
                 for idx in batches_of(len(xs), p.batch_size, rng):
                     opt_w.zero_grad()
-                    loss = F.cross_entropy(model(xs[idx]), ys[idx])
+                    xb = augment(model, xs[idx], p.augment, rng)
+                    loss = F.cross_entropy(model(xb), ys[idx])
                     loss.backward()
                     opt_w.step()
                     opt_v.zero_grad()
@@ -479,7 +530,7 @@ class APFL(Standard):
                     mixed = {n: alpha * v[n] + (1 - alpha) * w[n].detach() for n in v}
                     with torch.random.fork_rng(devices=[]):
                         torch.manual_seed(int(side.integers(2**63)))
-                        out = functional_call(self._v, mixed, (xs[idx],))
+                        out = functional_call(self._v, mixed, (xb,))
                     F.cross_entropy(out, ys[idx]).backward()
                     opt_v.step()
                     if p.adapt_alpha:
