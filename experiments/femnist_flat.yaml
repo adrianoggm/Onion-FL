@@ -1,0 +1,37 @@
+# FEMNIST's FedAvg reference under one server (issue #248): experiments/
+# femnist_reference.yaml with the four fogs replaced by a single one, so that the
+# federation is flat FedAvg and the comparison with Flower (docs/benchmarks.md)
+# runs the same algorithm on both sides. Same 200 writers (160 training edges,
+# 40 test subjects), MLP, trainer, 30 rounds and seeds 0-2.
+#
+#   onion_fl run experiments/femnist_flat.yaml --workers 3
+#   python scripts/flower_reference.py experiments/femnist_flat.yaml --seed 0 --out ...
+name: femnist_flat
+description: FedAvg de referencia en FEMNIST con un solo servidor, el lado Onion-FL de la comparación con Flower.
+topology:
+  name: femnist_one_server
+  levels: [global, fog, edge]
+  root: {id: cloud, aggregator: fedavg, server_optimizer: replace}
+  fog:
+    defaults:
+      aggregator: fedavg
+      quorum: 1.0
+      link_up: {transport: mqtt, codec: npz, profile: lan}
+    nodes:
+      - {id: server}
+  edge:
+    link_up: {transport: mqtt, codec: npz, profile: lan}
+data:
+  datasets:
+    femnist: {}
+  roles: {test: 0.2, scaler: global, seed: 0}
+learning:
+  model: {name: modular_mlp, adapter_width: 128, trunk_hidden: [128], dropout: 0.2}
+  sharing: fedavg
+  trainer: {name: standard, local_epochs: 1, batch_size: 32, lr: 0.001}
+  init: random
+rounds: 30
+evaluation:
+  metrics: [loss, accuracy, macro_f1]
+  global: {every: 1}
+seeds: [0, 1, 2]
