@@ -176,6 +176,11 @@ class StandardParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     local_epochs: PositiveInt = 1
+    local_steps: PositiveInt | None = Field(
+        None,
+        description="Minibatches por ronda en lugar de épocas, como LEAF (5 de 10); "
+        "si los datos se acaban, sigue con otra pasada barajada",
+    )
     batch_size: PositiveInt = 32
     lr: float = Field(1e-3, gt=0)
     optimizer: Literal["adam", "sgd"] = "adam"
@@ -350,10 +355,15 @@ class Standard:
         params = dict(model.named_parameters())
         optimizer = make_optimizer(params, names, p)
         rng = ctx.rng if ctx is not None else np.random.default_rng(0)
-        total, batches = 0.0, 0
+        total, batches, seen = 0.0, 0, 0
         pool = 0 if unlabelled is None else unlabelled.size
+        steps = p.local_steps
+        # Every pass has at least one batch, so `steps` passes always suffice.
+        epochs = p.local_epochs if steps is None else steps
         with _training([model], names, rng):
-            for _ in range(p.local_epochs):
+            for _ in range(epochs):
+                if steps is not None and batches == steps:
+                    break
                 order = batches_of(len(xs), p.batch_size, rng)
                 # One epoch covers the unlabelled pool once, a chunk per batch.
                 chunks = (
@@ -362,6 +372,8 @@ class Standard:
                     else [None] * len(order)
                 )
                 for idx, chunk in zip(order, chunks, strict=True):
+                    if steps is not None and batches == steps:
+                        break
                     optimizer.zero_grad()
                     xb = augment(model, xs[idx], p.augment, rng)
                     loss = F.cross_entropy(model(xb), ys[idx])
@@ -372,7 +384,8 @@ class Standard:
                     (loss + self._penalty(model, received, names) + extra).backward()
                     optimizer.step()
                     batches += 1
-        samples = p.local_epochs * len(xs)
+                    seen += len(idx)
+        samples = seen
         return TrainResult(
             loss=total / samples, samples=samples, examples=len(xs), batches=batches
         )
@@ -471,6 +484,14 @@ class APFLParams(StandardParams):
     )
     adapt_alpha: bool = Field(True, description="Cada edge aprende su α")
     alpha_lr: float = Field(0.01, gt=0, description="Paso del descenso sobre α")
+
+    @model_validator(mode="after")
+    def _epochs_only(self) -> APFLParams:
+        if self.local_steps is not None:
+            raise ValueError(
+                "apfl trains by local_epochs; local_steps is not supported"
+            )
+        return self
 
 
 @trainers.register(

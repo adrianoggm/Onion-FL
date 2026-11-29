@@ -368,6 +368,24 @@ def test_standard_training_lowers_the_training_loss(swell) -> None:
 
 
 @real
+def test_local_steps_train_that_many_batches_across_passes(swell) -> None:
+    n = len(swell.y)
+    few = trainers.create("standard", {"local_steps": 5, "batch_size": 10})
+    many = trainers.create("standard", {"local_steps": 3, "batch_size": n // 2 + 1})
+
+    a = few.train(build(), swell, ctx=ctx())
+    b = many.train(build(), swell, ctx=ctx())  # two batches a pass: a second pass
+
+    assert (a.batches, a.samples, a.examples) == (5, 50, n)
+    assert (b.batches, b.samples) == (3, n + n // 2 + 1)
+
+
+def test_apfl_refuses_local_steps() -> None:
+    with pytest.raises(PluginError, match="local_steps"):
+        trainers.create("apfl", {"local_steps": 5})
+
+
+@real
 def test_frozen_groups_do_not_change(swell) -> None:
     model = build()
     before = state_arrays(model)
