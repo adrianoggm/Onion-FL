@@ -1,0 +1,1120 @@
+{
+  "run_id": "20261129T065505Z-ba735a99493c",
+  "topology_id": "60f08e8ddbcfa14cc1e8f3aacbffc97e7a2765ee375a4c063b7a7333953289ee",
+  "config_id": "9a6d1fb00fb237e27a68579fceaa1213b70295ea677add86e378db6555910e8e",
+  "backend": "sim",
+  "infrastructure_id": null,
+  "data_id": "7d8238e25baf310766da9c287196bd4e42a45a3a709873d21edc89830d10ad20",
+  "code_version": {
+    "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+    "dirty": false
+  },
+  "seed": 1,
+  "scenario": "base",
+  "started_at": "2026-11-29T06:55:05.383783+00:00",
+  "status": "finished",
+  "config": {
+    "name": "femnist_flat",
+    "description": "FedAvg de referencia en FEMNIST con un solo servidor, el lado Onion-FL de la comparaci\u00f3n con Flower.",
+    "topology": {
+      "name": "femnist_one_server",
+      "levels": [
+        "global",
+        "fog",
+        "edge"
+      ],
+      "root": {
+        "id": "cloud",
+        "aggregator": "fedavg",
+        "server_optimizer": "replace"
+      },
+      "fog": {
+        "defaults": {
+          "aggregator": "fedavg",
+          "quorum": 1.0,
+          "link_up": {
+            "transport": "mqtt",
+            "codec": "npz",
+            "profile": "lan"
+          }
+        },
+        "nodes": [
+          {
+            "id": "server"
+          }
+        ]
+      },
+      "edge": {
+        "link_up": {
+          "transport": "mqtt",
+          "codec": "npz",
+          "profile": "lan"
+        }
+      }
+    },
+    "data": {
+      "datasets": {
+        "femnist": {
+          "descriptor": null,
+          "options": {}
+        }
+      },
+      "roles": {
+        "test": 0.2,
+        "val": 0.0,
+        "overrides": {},
+        "seed": 0,
+        "local_val": 0.0,
+        "subjects_per_client": 1,
+        "scaler": "global",
+        "impute": "mean",
+        "drop_constant": true
+      },
+      "placement": {
+        "name": "mixing",
+        "alpha": 0.0
+      }
+    },
+    "learning": {
+      "model": {
+        "name": "modular_mlp",
+        "adapter_width": 128,
+        "trunk_hidden": [
+          128
+        ],
+        "dropout": 0.2
+      },
+      "sharing": "fedavg",
+      "trainer": {
+        "name": "standard",
+        "local_epochs": 1,
+        "batch_size": 32,
+        "lr": 0.001
+      },
+      "init": "random"
+    },
+    "rounds": 30,
+    "evaluation": {
+      "metrics": [
+        "loss",
+        "accuracy",
+        "macro_f1"
+      ],
+      "edge": {
+        "every": null,
+        "models": [
+          "received",
+          "local"
+        ]
+      },
+      "aggregators": {
+        "every": null,
+        "aggregate_children": true,
+        "holdout": true
+      },
+      "global": {
+        "every": 1
+      }
+    },
+    "runtime": {
+      "mode": "sim",
+      "timeout": 3600.0,
+      "heartbeat": 10.0,
+      "codec": null
+    },
+    "sinks": [],
+    "paths": {
+      "topologies": "topologies",
+      "datasets": "datasets",
+      "runs": "runs",
+      "cache": "data/cache"
+    }
+  },
+  "diagnostic": {
+    "statistic": "label_divergence",
+    "covariance": 0.0,
+    "D": 0.0,
+    "statistics": {
+      "label_divergence": {
+        "covariance": 0.0,
+        "D": 0.0
+      },
+      "gradient_norm": {
+        "covariance": 0.0,
+        "D": 0.0
+      }
+    },
+    "participation": 1.0,
+    "floss": {
+      "participation": 1.0,
+      "rounds_factor": 1.0
+    },
+    "deadlines": [],
+    "unknown": [],
+    "edges": {
+      "femnist-f0005_26": {
+        "p": 1.0,
+        "w": 0.009808304923713184,
+        "label_divergence": 0.2862084945704004,
+        "gradient_norm": 1.7032852172851562
+      },
+      "femnist-f0009_06": {
+        "p": 1.0,
+        "w": 0.01053484602917342,
+        "label_divergence": 0.15823660725224237,
+        "gradient_norm": 0.21866215765476227
+      },
+      "femnist-f0026_17": {
+        "p": 1.0,
+        "w": 0.010143631587771755,
+        "label_divergence": 0.45454314633682585,
+        "gradient_norm": 0.3208808898925781
+      },
+      "femnist-f0037_16": {
+        "p": 1.0,
+        "w": 0.011261387134633656,
+        "label_divergence": 0.19188676717681344,
+        "gradient_norm": 0.27801084518432617
+      },
+      "femnist-f0095_41": {
+        "p": 1.0,
+        "w": 0.011261387134633656,
+        "label_divergence": 0.19996633179917972,
+        "gradient_norm": 0.24183399975299835
+      },
+      "femnist-f0130_28": {
+        "p": 1.0,
+        "w": 0.01053484602917342,
+        "label_divergence": 0.1389878405520315,
+        "gradient_norm": 0.26832014322280884
+      },
+      "femnist-f0136_18": {
+        "p": 1.0,
+        "w": 0.00986419270105628,
+        "label_divergence": 0.40903247032725637,
+        "gradient_norm": 0.2633783221244812
+      },
+      "femnist-f0150_25": {
+        "p": 1.0,
+        "w": 0.01008774381042866,
+        "label_divergence": 0.2519800602409368,
+        "gradient_norm": 0.2423047125339508
+      },
+      "femnist-f0166_12": {
+        "p": 1.0,
+        "w": 0.008662605488179735,
+        "label_divergence": 0.2660024382125274,
+        "gradient_norm": 0.280553936958313
+      },
+      "femnist-f0199_01": {
+        "p": 1.0,
+        "w": 0.012099703794780082,
+        "label_divergence": 0.48188100966388675,
+        "gradient_norm": 0.282715767621994
+      },
+      "femnist-f0231_43": {
+        "p": 1.0,
+        "w": 0.008215503269434975,
+        "label_divergence": 0.16401369919218262,
+        "gradient_norm": 0.25344038009643555
+      },
+      "femnist-f0240_02": {
+        "p": 1.0,
+        "w": 0.01087017269323199,
+        "label_divergence": 0.21374373487780113,
+        "gradient_norm": 0.25222495198249817
+      },
+      "femnist-f0286_16": {
+        "p": 1.0,
+        "w": 0.010283351031129493,
+        "label_divergence": 0.23485524706804448,
+        "gradient_norm": 0.24980013072490692
+      },
+      "femnist-f0300_24": {
+        "p": 1.0,
+        "w": 0.009445034370983065,
+        "label_divergence": 0.35411366923587395,
+        "gradient_norm": 0.5313107967376709
+      },
+      "femnist-f0304_23": {
+        "p": 1.0,
+        "w": 0.010451014363158777,
+        "label_divergence": 0.17740113400968163,
+        "gradient_norm": 0.5391979217529297
+      },
+      "femnist-f0354_10": {
+        "p": 1.0,
+        "w": 0.006399150505784385,
+        "label_divergence": 0.3544009112021559,
+        "gradient_norm": 0.2525588870048523
+      },
+      "femnist-f0360_15": {
+        "p": 1.0,
+        "w": 0.011736433242049964,
+        "label_divergence": 0.27450125550553406,
+        "gradient_norm": 0.2698829472064972
+      },
+      "femnist-f0362_44": {
+        "p": 1.0,
+        "w": 0.010674565472531157,
+        "label_divergence": 0.2759070687128878,
+        "gradient_norm": 0.28922173380851746
+      },
+      "femnist-f0364_10": {
+        "p": 1.0,
+        "w": 0.009081763818252948,
+        "label_divergence": 0.17634853628400265,
+        "gradient_norm": 0.311355859041214
+      },
+      "femnist-f0423_04": {
+        "p": 1.0,
+        "w": 0.007684569384675571,
+        "label_divergence": 0.24366722265521584,
+        "gradient_norm": 0.3227885365486145
+      },
+      "femnist-f0455_26": {
+        "p": 1.0,
+        "w": 0.006482982171799027,
+        "label_divergence": 0.30319933162799256,
+        "gradient_norm": 1.4544719457626343
+      },
+      "femnist-f0530_15": {
+        "p": 1.0,
+        "w": 0.011401106577991394,
+        "label_divergence": 0.19368413453636407,
+        "gradient_norm": 0.2917693853378296
+      },
+      "femnist-f0567_25": {
+        "p": 1.0,
+        "w": 0.00894204437489521,
+        "label_divergence": 0.21308401744753144,
+        "gradient_norm": 0.7845457196235657
+      },
+      "femnist-f0621_33": {
+        "p": 1.0,
+        "w": 0.010171575476443302,
+        "label_divergence": 0.19539298658228585,
+        "gradient_norm": 0.27602800726890564
+      },
+      "femnist-f0637_21": {
+        "p": 1.0,
+        "w": 0.008243447158106522,
+        "label_divergence": 0.20321777241263295,
+        "gradient_norm": 0.23491071164608002
+      },
+      "femnist-f0642_27": {
+        "p": 1.0,
+        "w": 0.010115687699100206,
+        "label_divergence": 0.2656882921778932,
+        "gradient_norm": 0.276078999042511
+      },
+      "femnist-f0647_19": {
+        "p": 1.0,
+        "w": 0.007824288828033309,
+        "label_divergence": 0.1185171120319306,
+        "gradient_norm": 0.8293037414550781
+      },
+      "femnist-f0662_29": {
+        "p": 1.0,
+        "w": 0.00871849326552283,
+        "label_divergence": 0.12389384916289599,
+        "gradient_norm": 0.25960981845855713
+      },
+      "femnist-f0778_20": {
+        "p": 1.0,
+        "w": 0.010031856033085564,
+        "label_divergence": 0.16659388097477362,
+        "gradient_norm": 0.2482941895723343
+      },
+      "femnist-f0808_46": {
+        "p": 1.0,
+        "w": 0.009249427150282234,
+        "label_divergence": 0.2460960725569366,
+        "gradient_norm": 0.3010461926460266
+      },
+      "femnist-f0815_12": {
+        "p": 1.0,
+        "w": 0.011373162689319845,
+        "label_divergence": 0.17930669595781323,
+        "gradient_norm": 0.24116449058055878
+      },
+      "femnist-f0834_03": {
+        "p": 1.0,
+        "w": 0.01109372380260437,
+        "label_divergence": 0.22645491192099593,
+        "gradient_norm": 0.27353718876838684
+      },
+      "femnist-f0841_10": {
+        "p": 1.0,
+        "w": 0.01087017269323199,
+        "label_divergence": 0.15939775452162622,
+        "gradient_norm": 0.2582326829433441
+      },
+      "femnist-f0865_24": {
+        "p": 1.0,
+        "w": 0.010954004359246632,
+        "label_divergence": 0.16910178776653675,
+        "gradient_norm": 0.27626949548721313
+      },
+      "femnist-f0877_17": {
+        "p": 1.0,
+        "w": 0.011009892136589728,
+        "label_divergence": 0.360735867587379,
+        "gradient_norm": 0.25518476963043213
+      },
+      "femnist-f0885_39": {
+        "p": 1.0,
+        "w": 0.0090538199295814,
+        "label_divergence": 0.24494003066681785,
+        "gradient_norm": 0.25070351362228394
+      },
+      "femnist-f0899_05": {
+        "p": 1.0,
+        "w": 0.008830268820209021,
+        "label_divergence": 0.19047648149705168,
+        "gradient_norm": 0.3790825307369232
+      },
+      "femnist-f0989_33": {
+        "p": 1.0,
+        "w": 0.011121667691275918,
+        "label_divergence": 0.23216822343485702,
+        "gradient_norm": 0.3655722141265869
+      },
+      "femnist-f1013_47": {
+        "p": 1.0,
+        "w": 0.008103727714748784,
+        "label_divergence": 0.17622634576626353,
+        "gradient_norm": 0.25460028648376465
+      },
+      "femnist-f1032_06": {
+        "p": 1.0,
+        "w": 0.00838316660146426,
+        "label_divergence": 0.13525269253121291,
+        "gradient_norm": 0.2612210810184479
+      },
+      "femnist-f1051_38": {
+        "p": 1.0,
+        "w": 0.00894204437489521,
+        "label_divergence": 0.1463505086171699,
+        "gradient_norm": 0.5339022278785706
+      },
+      "femnist-f1070_09": {
+        "p": 1.0,
+        "w": 0.00679036494718605,
+        "label_divergence": 0.10120011160934451,
+        "gradient_norm": 0.2498561143875122
+      },
+      "femnist-f1096_05": {
+        "p": 1.0,
+        "w": 0.008858212708880568,
+        "label_divergence": 0.15385083031374708,
+        "gradient_norm": 0.42616599798202515
+      },
+      "femnist-f1103_38": {
+        "p": 1.0,
+        "w": 0.005253451070250936,
+        "label_divergence": 0.18880761515489997,
+        "gradient_norm": 0.2912518084049225
+      },
+      "femnist-f1107_44": {
+        "p": 1.0,
+        "w": 0.006846252724529146,
+        "label_divergence": 0.908131484155057,
+        "gradient_norm": 0.38604962825775146
+      },
+      "femnist-f1156_23": {
+        "p": 1.0,
+        "w": 0.007628681607332476,
+        "label_divergence": 0.17559002180361083,
+        "gradient_norm": 0.24474242329597473
+      },
+      "femnist-f1159_29": {
+        "p": 1.0,
+        "w": 0.005281394958922484,
+        "label_divergence": 0.13171746224831324,
+        "gradient_norm": 0.2974964380264282
+      },
+      "femnist-f1234_26": {
+        "p": 1.0,
+        "w": 0.004946068294863913,
+        "label_divergence": 0.10894280652505746,
+        "gradient_norm": 0.28994160890579224
+      },
+      "femnist-f1251_10": {
+        "p": 1.0,
+        "w": 0.010814284915888895,
+        "label_divergence": 0.19129772436940282,
+        "gradient_norm": 0.2815248668193817
+      },
+      "femnist-f1253_43": {
+        "p": 1.0,
+        "w": 0.008411110490135808,
+        "label_divergence": 0.241469951645274,
+        "gradient_norm": 0.3487827479839325
+      },
+      "femnist-f1272_09": {
+        "p": 1.0,
+        "w": 0.00860671771083664,
+        "label_divergence": 0.09189848929193495,
+        "gradient_norm": 0.2471589893102646
+      },
+      "femnist-f1311_39": {
+        "p": 1.0,
+        "w": 0.008327278824121164,
+        "label_divergence": 0.08364959784321403,
+        "gradient_norm": 0.22725003957748413
+      },
+      "femnist-f1321_40": {
+        "p": 1.0,
+        "w": 0.0069580282792153355,
+        "label_divergence": 0.09965346604885009,
+        "gradient_norm": 0.2535143494606018
+      },
+      "femnist-f1325_20": {
+        "p": 1.0,
+        "w": 0.008969988263566759,
+        "label_divergence": 0.10894824346736794,
+        "gradient_norm": 0.453199565410614
+      },
+      "femnist-f1328_01": {
+        "p": 1.0,
+        "w": 0.007433074386631644,
+        "label_divergence": 0.10685630047390328,
+        "gradient_norm": 0.22127938270568848
+      },
+      "femnist-f1342_17": {
+        "p": 1.0,
+        "w": 0.00860671771083664,
+        "label_divergence": 0.23792218732041598,
+        "gradient_norm": 0.37386375665664673
+      },
+      "femnist-f1384_42": {
+        "p": 1.0,
+        "w": 0.0036327055273011792,
+        "label_divergence": 0.19118668113942877,
+        "gradient_norm": 0.9143763780593872
+      },
+      "femnist-f1399_06": {
+        "p": 1.0,
+        "w": 0.0056446655116526015,
+        "label_divergence": 0.23795905888251367,
+        "gradient_norm": 0.5937484502792358
+      },
+      "femnist-f1416_00": {
+        "p": 1.0,
+        "w": 0.005225507181579389,
+        "label_divergence": 0.10844945715296822,
+        "gradient_norm": 0.47191357612609863
+      },
+      "femnist-f1429_14": {
+        "p": 1.0,
+        "w": 0.005421114402280222,
+        "label_divergence": 0.0996048545310955,
+        "gradient_norm": 0.4021749198436737
+      },
+      "femnist-f1430_10": {
+        "p": 1.0,
+        "w": 0.007824288828033309,
+        "label_divergence": 0.08768768251846099,
+        "gradient_norm": 0.2539694905281067
+      },
+      "femnist-f1504_10": {
+        "p": 1.0,
+        "w": 0.0041077516347174875,
+        "label_divergence": 0.23063736007940097,
+        "gradient_norm": 0.46378403902053833
+      },
+      "femnist-f1521_17": {
+        "p": 1.0,
+        "w": 0.0041077516347174875,
+        "label_divergence": 0.2645714624579705,
+        "gradient_norm": 0.861077606678009
+      },
+      "femnist-f1527_46": {
+        "p": 1.0,
+        "w": 0.005001956072207009,
+        "label_divergence": 0.17048431552879373,
+        "gradient_norm": 0.3685084581375122
+      },
+      "femnist-f1537_32": {
+        "p": 1.0,
+        "w": 0.004135695523389035,
+        "label_divergence": 0.17328688388139546,
+        "gradient_norm": 0.4819040894508362
+      },
+      "femnist-f1552_32": {
+        "p": 1.0,
+        "w": 0.0039121444140166545,
+        "label_divergence": 0.27414032387097054,
+        "gradient_norm": 0.48577022552490234
+      },
+      "femnist-f1684_08": {
+        "p": 1.0,
+        "w": 0.004694573296819986,
+        "label_divergence": 0.2124852571600612,
+        "gradient_norm": 0.34725716710090637
+      },
+      "femnist-f1690_24": {
+        "p": 1.0,
+        "w": 0.004722517185491533,
+        "label_divergence": 0.19877807928307203,
+        "gradient_norm": 0.3330957293510437
+      },
+      "femnist-f1699_42": {
+        "p": 1.0,
+        "w": 0.004359246632761415,
+        "label_divergence": 0.2936372019471173,
+        "gradient_norm": 0.49279066920280457
+      },
+      "femnist-f1766_41": {
+        "p": 1.0,
+        "w": 0.004498966076119153,
+        "label_divergence": 0.2481224499428382,
+        "gradient_norm": 0.3732271194458008
+      },
+      "femnist-f1779_01": {
+        "p": 1.0,
+        "w": 0.004554853853462248,
+        "label_divergence": 0.20130169629248956,
+        "gradient_norm": 0.5263944268226624
+      },
+      "femnist-f1792_12": {
+        "p": 1.0,
+        "w": 0.004834292740177723,
+        "label_divergence": 0.18035831535101926,
+        "gradient_norm": 0.3228335678577423
+      },
+      "femnist-f1795_30": {
+        "p": 1.0,
+        "w": 0.004778404962834628,
+        "label_divergence": 0.1696322807255452,
+        "gradient_norm": 0.34475600719451904
+      },
+      "femnist-f1799_27": {
+        "p": 1.0,
+        "w": 0.004946068294863913,
+        "label_divergence": 0.19345264015970165,
+        "gradient_norm": 0.4123055934906006
+      },
+      "femnist-f1817_18": {
+        "p": 1.0,
+        "w": 0.0045269099647907,
+        "label_divergence": 0.19598794323869415,
+        "gradient_norm": 0.6384934782981873
+      },
+      "femnist-f1821_24": {
+        "p": 1.0,
+        "w": 0.004554853853462248,
+        "label_divergence": 0.18325469900544153,
+        "gradient_norm": 0.311596542596817
+      },
+      "femnist-f1822_45": {
+        "p": 1.0,
+        "w": 0.004582797742133795,
+        "label_divergence": 0.17078992062663834,
+        "gradient_norm": 0.3503805994987488
+      },
+      "femnist-f1823_43": {
+        "p": 1.0,
+        "w": 0.004135695523389035,
+        "label_divergence": 0.25373470882580557,
+        "gradient_norm": 2.202955961227417
+      },
+      "femnist-f1844_38": {
+        "p": 1.0,
+        "w": 0.004359246632761415,
+        "label_divergence": 0.20642811467883543,
+        "gradient_norm": 0.38921284675598145
+      },
+      "femnist-f1904_33": {
+        "p": 1.0,
+        "w": 0.004387190521432963,
+        "label_divergence": 0.16263498021004266,
+        "gradient_norm": 0.472488671541214
+      },
+      "femnist-f1930_02": {
+        "p": 1.0,
+        "w": 0.004946068294863913,
+        "label_divergence": 0.1678343448104593,
+        "gradient_norm": 0.3106384873390198
+      },
+      "femnist-f1945_00": {
+        "p": 1.0,
+        "w": 0.00475046107416308,
+        "label_divergence": 0.20981745501286464,
+        "gradient_norm": 0.41245391964912415
+      },
+      "femnist-f1947_49": {
+        "p": 1.0,
+        "w": 0.004471022187447605,
+        "label_divergence": 0.1976507314015881,
+        "gradient_norm": 0.4733133316040039
+      },
+      "femnist-f1980_17": {
+        "p": 1.0,
+        "w": 0.003744481081987369,
+        "label_divergence": 0.2766176993508854,
+        "gradient_norm": 0.41804638504981995
+      },
+      "femnist-f1991_47": {
+        "p": 1.0,
+        "w": 0.004443078298776057,
+        "label_divergence": 0.1900657743829706,
+        "gradient_norm": 0.3891127407550812
+      },
+      "femnist-f2010_38": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.24373271287973167,
+        "gradient_norm": 0.36943289637565613
+      },
+      "femnist-f2018_05": {
+        "p": 1.0,
+        "w": 0.004443078298776057,
+        "label_divergence": 0.19431342990962688,
+        "gradient_norm": 0.5986303091049194
+      },
+      "femnist-f2038_08": {
+        "p": 1.0,
+        "w": 0.0044151344101045105,
+        "label_divergence": 0.17782550268401262,
+        "gradient_norm": 0.3119516372680664
+      },
+      "femnist-f2085_02": {
+        "p": 1.0,
+        "w": 0.004890180517520818,
+        "label_divergence": 0.1611843301630263,
+        "gradient_norm": 0.35738372802734375
+      },
+      "femnist-f2137_90": {
+        "p": 1.0,
+        "w": 0.003744481081987369,
+        "label_divergence": 0.3110249888612419,
+        "gradient_norm": 1.499725341796875
+      },
+      "femnist-f2142_69": {
+        "p": 1.0,
+        "w": 0.004918124406192366,
+        "label_divergence": 0.19914375450873578,
+        "gradient_norm": 0.3125871419906616
+      },
+      "femnist-f2144_67": {
+        "p": 1.0,
+        "w": 0.004918124406192366,
+        "label_divergence": 0.24795810528939216,
+        "gradient_norm": 0.3013852834701538
+      },
+      "femnist-f2194_63": {
+        "p": 1.0,
+        "w": 0.004778404962834628,
+        "label_divergence": 0.22575102167377742,
+        "gradient_norm": 0.35447874665260315
+      },
+      "femnist-f2221_70": {
+        "p": 1.0,
+        "w": 0.004834292740177723,
+        "label_divergence": 0.1871141242660167,
+        "gradient_norm": 0.7261947989463806
+      },
+      "femnist-f2238_86": {
+        "p": 1.0,
+        "w": 0.004471022187447605,
+        "label_divergence": 0.2757897775741373,
+        "gradient_norm": 0.31766006350517273
+      },
+      "femnist-f2273_84": {
+        "p": 1.0,
+        "w": 0.004918124406192366,
+        "label_divergence": 0.18053822118181195,
+        "gradient_norm": 0.30267533659935
+      },
+      "femnist-f2302_58": {
+        "p": 1.0,
+        "w": 0.004331302744089867,
+        "label_divergence": 0.2344531046658932,
+        "gradient_norm": 0.4272626042366028
+      },
+      "femnist-f2305_60": {
+        "p": 1.0,
+        "w": 0.004974012183535461,
+        "label_divergence": 0.19646376161985504,
+        "gradient_norm": 0.389689564704895
+      },
+      "femnist-f2308_56": {
+        "p": 1.0,
+        "w": 0.004946068294863913,
+        "label_divergence": 0.20505262842110744,
+        "gradient_norm": 0.3406012952327728
+      },
+      "femnist-f2316_50": {
+        "p": 1.0,
+        "w": 0.0044151344101045105,
+        "label_divergence": 0.1901117121211045,
+        "gradient_norm": 0.3114665448665619
+      },
+      "femnist-f2327_90": {
+        "p": 1.0,
+        "w": 0.0044151344101045105,
+        "label_divergence": 0.2030397147929082,
+        "gradient_norm": 0.37048250436782837
+      },
+      "femnist-f2362_73": {
+        "p": 1.0,
+        "w": 0.004443078298776057,
+        "label_divergence": 0.2062610003196593,
+        "gradient_norm": 0.29030686616897583
+      },
+      "femnist-f2364_65": {
+        "p": 1.0,
+        "w": 0.004331302744089867,
+        "label_divergence": 0.17129041154407446,
+        "gradient_norm": 0.9739871025085449
+      },
+      "femnist-f2371_68": {
+        "p": 1.0,
+        "w": 0.00475046107416308,
+        "label_divergence": 0.19068653873103417,
+        "gradient_norm": 0.3937325179576874
+      },
+      "femnist-f2377_66": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.24341004639034286,
+        "gradient_norm": 0.345729798078537
+      },
+      "femnist-f2402_75": {
+        "p": 1.0,
+        "w": 0.005085787738221651,
+        "label_divergence": 0.17518725511697147,
+        "gradient_norm": 0.36118921637535095
+      },
+      "femnist-f2403_71": {
+        "p": 1.0,
+        "w": 0.004554853853462248,
+        "label_divergence": 0.15091450821666183,
+        "gradient_norm": 0.28950801491737366
+      },
+      "femnist-f2453_70": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.2113589193490275,
+        "gradient_norm": 0.32937556505203247
+      },
+      "femnist-f2470_80": {
+        "p": 1.0,
+        "w": 0.0050298999608785555,
+        "label_divergence": 0.20901574014243438,
+        "gradient_norm": 0.34203606843948364
+      },
+      "femnist-f2481_58": {
+        "p": 1.0,
+        "w": 0.004890180517520818,
+        "label_divergence": 0.17691480551593877,
+        "gradient_norm": 0.5343558192253113
+      },
+      "femnist-f2492_72": {
+        "p": 1.0,
+        "w": 0.004554853853462248,
+        "label_divergence": 0.226150474701142,
+        "gradient_norm": 0.5041549801826477
+      },
+      "femnist-f2504_69": {
+        "p": 1.0,
+        "w": 0.0025149499804392778,
+        "label_divergence": 0.4856288001123016,
+        "gradient_norm": 0.7762637138366699
+      },
+      "femnist-f2547_96": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.22155241116682686,
+        "gradient_norm": 0.36787182092666626
+      },
+      "femnist-f2551_80": {
+        "p": 1.0,
+        "w": 0.004890180517520818,
+        "label_divergence": 0.18360141158041732,
+        "gradient_norm": 0.36228713393211365
+      },
+      "femnist-f2575_67": {
+        "p": 1.0,
+        "w": 0.0038842005253451072,
+        "label_divergence": 0.23357219055862,
+        "gradient_norm": 1.2742815017700195
+      },
+      "femnist-f3112_45": {
+        "p": 1.0,
+        "w": 0.004582797742133795,
+        "label_divergence": 0.1667865953213121,
+        "gradient_norm": 0.5050956010818481
+      },
+      "femnist-f3146_14": {
+        "p": 1.0,
+        "w": 0.004554853853462248,
+        "label_divergence": 0.2089913012056143,
+        "gradient_norm": 0.3749825060367584
+      },
+      "femnist-f3147_41": {
+        "p": 1.0,
+        "w": 0.0050298999608785555,
+        "label_divergence": 0.18079764721097494,
+        "gradient_norm": 0.3803510069847107
+      },
+      "femnist-f3163_24": {
+        "p": 1.0,
+        "w": 0.005001956072207009,
+        "label_divergence": 0.22939622770856777,
+        "gradient_norm": 0.3401724696159363
+      },
+      "femnist-f3191_43": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.1728159322456661,
+        "gradient_norm": 0.4247632622718811
+      },
+      "femnist-f3199_08": {
+        "p": 1.0,
+        "w": 0.004974012183535461,
+        "label_divergence": 0.1903895511394857,
+        "gradient_norm": 0.3620809316635132
+      },
+      "femnist-f3204_15": {
+        "p": 1.0,
+        "w": 0.004582797742133795,
+        "label_divergence": 0.16738787726770404,
+        "gradient_norm": 0.7509207725524902
+      },
+      "femnist-f3232_11": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.20611567138475181,
+        "gradient_norm": 0.675590991973877
+      },
+      "femnist-f3271_09": {
+        "p": 1.0,
+        "w": 0.004918124406192366,
+        "label_divergence": 0.17294996106070937,
+        "gradient_norm": 0.3725658357143402
+      },
+      "femnist-f3274_27": {
+        "p": 1.0,
+        "w": 0.005113731626893199,
+        "label_divergence": 0.2182499993170926,
+        "gradient_norm": 0.3691813051700592
+      },
+      "femnist-f3279_28": {
+        "p": 1.0,
+        "w": 0.004974012183535461,
+        "label_divergence": 0.17021487707947144,
+        "gradient_norm": 0.3318977355957031
+      },
+      "femnist-f3285_15": {
+        "p": 1.0,
+        "w": 0.005001956072207009,
+        "label_divergence": 0.2005035456578362,
+        "gradient_norm": 0.3171376883983612
+      },
+      "femnist-f3293_30": {
+        "p": 1.0,
+        "w": 0.004582797742133795,
+        "label_divergence": 0.25470308177633644,
+        "gradient_norm": 0.6006077527999878
+      },
+      "femnist-f3297_22": {
+        "p": 1.0,
+        "w": 0.004862236628849271,
+        "label_divergence": 0.17526523202377295,
+        "gradient_norm": 0.448866605758667
+      },
+      "femnist-f3303_31": {
+        "p": 1.0,
+        "w": 0.004974012183535461,
+        "label_divergence": 0.17509363398314393,
+        "gradient_norm": 0.3615161180496216
+      },
+      "femnist-f3318_25": {
+        "p": 1.0,
+        "w": 0.004890180517520818,
+        "label_divergence": 0.19046694703638062,
+        "gradient_norm": 0.34853243827819824
+      },
+      "femnist-f3344_26": {
+        "p": 1.0,
+        "w": 0.00463868551947689,
+        "label_divergence": 0.36221269636859726,
+        "gradient_norm": 0.4773813486099243
+      },
+      "femnist-f3360_00": {
+        "p": 1.0,
+        "w": 0.004946068294863913,
+        "label_divergence": 0.1915598306721348,
+        "gradient_norm": 0.3471653461456299
+      },
+      "femnist-f3381_42": {
+        "p": 1.0,
+        "w": 0.0042195271894036775,
+        "label_divergence": 0.24283387348480817,
+        "gradient_norm": 1.588384747505188
+      },
+      "femnist-f3395_44": {
+        "p": 1.0,
+        "w": 0.005113731626893199,
+        "label_divergence": 0.1639573806691797,
+        "gradient_norm": 0.35114604234695435
+      },
+      "femnist-f3432_38": {
+        "p": 1.0,
+        "w": 0.004778404962834628,
+        "label_divergence": 0.19821458257860125,
+        "gradient_norm": 0.5483633279800415
+      },
+      "femnist-f3439_44": {
+        "p": 1.0,
+        "w": 0.005057843849550103,
+        "label_divergence": 0.21693799725006646,
+        "gradient_norm": 0.38716650009155273
+      },
+      "femnist-f3448_15": {
+        "p": 1.0,
+        "w": 0.00475046107416308,
+        "label_divergence": 0.21725403142852606,
+        "gradient_norm": 0.411586731672287
+      },
+      "femnist-f3515_26": {
+        "p": 1.0,
+        "w": 0.004247471078075225,
+        "label_divergence": 0.257194868479639,
+        "gradient_norm": 0.5309017300605774
+      },
+      "femnist-f3521_09": {
+        "p": 1.0,
+        "w": 0.004554853853462248,
+        "label_divergence": 0.1540282850100208,
+        "gradient_norm": 0.3401445746421814
+      },
+      "femnist-f3523_31": {
+        "p": 1.0,
+        "w": 0.004694573296819986,
+        "label_divergence": 0.20053454266064277,
+        "gradient_norm": 0.3627333641052246
+      },
+      "femnist-f3533_31": {
+        "p": 1.0,
+        "w": 0.004918124406192366,
+        "label_divergence": 0.1914115874976272,
+        "gradient_norm": 0.3456750810146332
+      },
+      "femnist-f3540_36": {
+        "p": 1.0,
+        "w": 0.004862236628849271,
+        "label_divergence": 0.1849754320073589,
+        "gradient_norm": 0.5086702108383179
+      },
+      "femnist-f3648_17": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.19808434205302433,
+        "gradient_norm": 0.3735288083553314
+      },
+      "femnist-f3705_48": {
+        "p": 1.0,
+        "w": 0.003465042195271894,
+        "label_divergence": 0.4491632355239669,
+        "gradient_norm": 1.011559009552002
+      },
+      "femnist-f3712_14": {
+        "p": 1.0,
+        "w": 0.005085787738221651,
+        "label_divergence": 0.16458918892348678,
+        "gradient_norm": 0.3286166489124298
+      },
+      "femnist-f3730_33": {
+        "p": 1.0,
+        "w": 0.004778404962834628,
+        "label_divergence": 0.22367953215391367,
+        "gradient_norm": 0.3667612373828888
+      },
+      "femnist-f3761_12": {
+        "p": 1.0,
+        "w": 0.0045269099647907,
+        "label_divergence": 0.21550527617876905,
+        "gradient_norm": 0.37237924337387085
+      },
+      "femnist-f3781_28": {
+        "p": 1.0,
+        "w": 0.004806348851506176,
+        "label_divergence": 0.1662047059665278,
+        "gradient_norm": 0.4200664758682251
+      },
+      "femnist-f3803_39": {
+        "p": 1.0,
+        "w": 0.0044151344101045105,
+        "label_divergence": 0.26608776947773216,
+        "gradient_norm": 0.32838231325149536
+      },
+      "femnist-f3887_39": {
+        "p": 1.0,
+        "w": 0.005001956072207009,
+        "label_divergence": 0.17631459088352514,
+        "gradient_norm": 0.3978511691093445
+      },
+      "femnist-f3891_31": {
+        "p": 1.0,
+        "w": 0.004974012183535461,
+        "label_divergence": 0.25745262194670643,
+        "gradient_norm": 0.36443179845809937
+      },
+      "femnist-f3930_25": {
+        "p": 1.0,
+        "w": 0.004834292740177723,
+        "label_divergence": 0.21175445839871132,
+        "gradient_norm": 0.500224769115448
+      },
+      "femnist-f3955_03": {
+        "p": 1.0,
+        "w": 0.004918124406192366,
+        "label_divergence": 0.17748509012694713,
+        "gradient_norm": 0.3949184715747833
+      },
+      "femnist-f3982_48": {
+        "p": 1.0,
+        "w": 0.004610741630805343,
+        "label_divergence": 0.19681723360374034,
+        "gradient_norm": 0.4155272841453552
+      },
+      "femnist-f3993_05": {
+        "p": 1.0,
+        "w": 0.0050298999608785555,
+        "label_divergence": 0.1600710074701477,
+        "gradient_norm": 0.3493410348892212
+      },
+      "femnist-f3994_27": {
+        "p": 1.0,
+        "w": 0.004722517185491533,
+        "label_divergence": 0.18636556471124843,
+        "gradient_norm": 0.35535797476768494
+      },
+      "femnist-f4006_12": {
+        "p": 1.0,
+        "w": 0.004918124406192366,
+        "label_divergence": 0.20550532727810478,
+        "gradient_norm": 0.589321494102478
+      },
+      "femnist-f4064_46": {
+        "p": 1.0,
+        "w": 0.002989996087855586,
+        "label_divergence": 0.31109877983237255,
+        "gradient_norm": 0.49462756514549255
+      },
+      "femnist-f4067_23": {
+        "p": 1.0,
+        "w": 0.005057843849550103,
+        "label_divergence": 0.1747059535428133,
+        "gradient_norm": 0.5289800763130188
+      }
+    },
+    "seconds": 0.5024192000273615
+  },
+  "finished_at": "2026-11-29T07:00:15.439761+00:00",
+  "run_hash": "d695d028da9e129068b2665a35e53c23e0ef047ce36bc0d753e4f33ed0a465c0"
+}

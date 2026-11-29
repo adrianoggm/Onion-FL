@@ -1,0 +1,536 @@
+{
+  "tolerance": 0.02,
+  "pairs": [
+    {
+      "experiment": "cifar10_cnn_aug",
+      "scenario": "data.datasets.cifar10.options.partition=dirichlet_label",
+      "seed": 0,
+      "max_gap": {
+        "accuracy": 0.03839999999999999,
+        "macro_f1": 0.039223673341865606
+      },
+      "passes": false,
+      "final": {
+        "flower": {
+          "accuracy": 0.6611,
+          "macro_f1": 0.6584605136224851
+        },
+        "onion": {
+          "accuracy": 0.6564,
+          "macro_f1": 0.6547636982033509
+        }
+      },
+      "final_weight_gap": 0.2771301865577698,
+      "cost": {
+        "flower": {
+          "wall_seconds": 2823.3573725000024,
+          "messages": {
+            "sent": 1000,
+            "bytes": 249806500
+          },
+          "peak_memory_bytes": 2945200128
+        },
+        "onion": {
+          "wall_seconds": 2946.1252649999806,
+          "messages": {
+            "sent": 1236,
+            "bytes": 288895164
+          },
+          "peak_memory_bytes": 2945867776
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "e025c2ef64812547427a30f051d46d4856ea302ce098a324a44923fa94c0a57a",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "e025c2ef64812547427a30f051d46d4856ea302ce098a324a44923fa94c0a57a",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T070031Z-fe98bf468e2b",
+          "run_hash": "3d2cf04b164d02b49f62e9ae29bdae5e78688558b33c6cb74b39dc00dc020ccc"
+        }
+      }
+    },
+    {
+      "experiment": "cifar10_cnn_aug",
+      "scenario": "data.datasets.cifar10.options.partition=dirichlet_label",
+      "seed": 1,
+      "max_gap": {
+        "accuracy": 0.02059999999999995,
+        "macro_f1": 0.022051528600157244
+      },
+      "passes": false,
+      "final": {
+        "flower": {
+          "accuracy": 0.6415,
+          "macro_f1": 0.6365184677560067
+        },
+        "onion": {
+          "accuracy": 0.6374,
+          "macro_f1": 0.6320322752870695
+        }
+      },
+      "final_weight_gap": 0.4251798987388611,
+      "cost": {
+        "flower": {
+          "wall_seconds": 2889.2238005999825,
+          "messages": {
+            "sent": 1000,
+            "bytes": 249806500
+          },
+          "peak_memory_bytes": 2945150976
+        },
+        "onion": {
+          "wall_seconds": 2948.188571400009,
+          "messages": {
+            "sent": 1236,
+            "bytes": 288895116
+          },
+          "peak_memory_bytes": 2945880064
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "e025c2ef64812547427a30f051d46d4856ea302ce098a324a44923fa94c0a57a",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "e025c2ef64812547427a30f051d46d4856ea302ce098a324a44923fa94c0a57a",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T070403Z-d346ffa90936",
+          "run_hash": "f9a93ef83bf91b06937e5685ad01e07fcf39aaea7d0647b2eb14d6704fb3a8ba"
+        }
+      }
+    },
+    {
+      "experiment": "cifar10_cnn_aug",
+      "scenario": "data.datasets.cifar10.options.partition=dirichlet_label",
+      "seed": 2,
+      "max_gap": {
+        "accuracy": 0.04060000000000008,
+        "macro_f1": 0.049847518465077734
+      },
+      "passes": false,
+      "final": {
+        "flower": {
+          "accuracy": 0.6272,
+          "macro_f1": 0.6205949729595789
+        },
+        "onion": {
+          "accuracy": 0.6306,
+          "macro_f1": 0.625984664873903
+        }
+      },
+      "final_weight_gap": 0.3307141363620758,
+      "cost": {
+        "flower": {
+          "wall_seconds": 2884.262343499984,
+          "messages": {
+            "sent": 1000,
+            "bytes": 249806500
+          },
+          "peak_memory_bytes": 2945961984
+        },
+        "onion": {
+          "wall_seconds": 2965.5721731999656,
+          "messages": {
+            "sent": 1236,
+            "bytes": 288895122
+          },
+          "peak_memory_bytes": 2946383872
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "e025c2ef64812547427a30f051d46d4856ea302ce098a324a44923fa94c0a57a",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "e025c2ef64812547427a30f051d46d4856ea302ce098a324a44923fa94c0a57a",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T074953Z-c29046bd80ee",
+          "run_hash": "f0882ac3eed435a4212fc04bea09668c6a414c2ef814239447fa48536c73e2a4"
+        }
+      }
+    },
+    {
+      "experiment": "cifar10_cnn_aug",
+      "scenario": "data.datasets.cifar10.options.partition=iid",
+      "seed": 0,
+      "max_gap": {
+        "accuracy": 0.006400000000000072,
+        "macro_f1": 0.0063856925168123135
+      },
+      "passes": true,
+      "final": {
+        "flower": {
+          "accuracy": 0.7145,
+          "macro_f1": 0.7111011385542361
+        },
+        "onion": {
+          "accuracy": 0.7158,
+          "macro_f1": 0.713361309545345
+        }
+      },
+      "final_weight_gap": 0.41886675357818604,
+      "cost": {
+        "flower": {
+          "wall_seconds": 2776.59662690002,
+          "messages": {
+            "sent": 1000,
+            "bytes": 249806500
+          },
+          "peak_memory_bytes": 2945331200
+        },
+        "onion": {
+          "wall_seconds": 2892.613751399913,
+          "messages": {
+            "sent": 1236,
+            "bytes": 288894869
+          },
+          "peak_memory_bytes": 2946244608
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "8883df246a2fd7c7330a506f9aad88cd58c8083aec9000c0516ba2653a3cf1c9",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "8883df246a2fd7c7330a506f9aad88cd58c8083aec9000c0516ba2653a3cf1c9",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T083818Z-7faef6e799df",
+          "run_hash": "d64bb7fdaee1e30bb1d92df48f45ffdb97f942f1ae72736e74464db1d4a18586"
+        }
+      }
+    },
+    {
+      "experiment": "cifar10_cnn_aug",
+      "scenario": "data.datasets.cifar10.options.partition=iid",
+      "seed": 1,
+      "max_gap": {
+        "accuracy": 0.007000000000000006,
+        "macro_f1": 0.007987255838647567
+      },
+      "passes": true,
+      "final": {
+        "flower": {
+          "accuracy": 0.708,
+          "macro_f1": 0.7058553665048632
+        },
+        "onion": {
+          "accuracy": 0.7056,
+          "macro_f1": 0.7036823353443349
+        }
+      },
+      "final_weight_gap": 0.47457125782966614,
+      "cost": {
+        "flower": {
+          "wall_seconds": 2837.551487800083,
+          "messages": {
+            "sent": 1000,
+            "bytes": 249806500
+          },
+          "peak_memory_bytes": 2945503232
+        },
+        "onion": {
+          "wall_seconds": 2913.3160294999834,
+          "messages": {
+            "sent": 1236,
+            "bytes": 288894887
+          },
+          "peak_memory_bytes": 2945142784
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "8883df246a2fd7c7330a506f9aad88cd58c8083aec9000c0516ba2653a3cf1c9",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "8883df246a2fd7c7330a506f9aad88cd58c8083aec9000c0516ba2653a3cf1c9",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T084151Z-c3d62982c7f4",
+          "run_hash": "74e7e32e09dc28d48c475cde00dd9a733e8b7d0b0b0ed96cbdf735c443f7ff4f"
+        }
+      }
+    },
+    {
+      "experiment": "cifar10_cnn_aug",
+      "scenario": "data.datasets.cifar10.options.partition=iid",
+      "seed": 2,
+      "max_gap": {
+        "accuracy": 0.007400000000000073,
+        "macro_f1": 0.006615291520582933
+      },
+      "passes": true,
+      "final": {
+        "flower": {
+          "accuracy": 0.6972,
+          "macro_f1": 0.6954709172094103
+        },
+        "onion": {
+          "accuracy": 0.6996,
+          "macro_f1": 0.6970690791808395
+        }
+      },
+      "final_weight_gap": 0.47620028257369995,
+      "cost": {
+        "flower": {
+          "wall_seconds": 2733.2369289000053,
+          "messages": {
+            "sent": 1000,
+            "bytes": 249806500
+          },
+          "peak_memory_bytes": 2945507328
+        },
+        "onion": {
+          "wall_seconds": 2889.716451000073,
+          "messages": {
+            "sent": 1236,
+            "bytes": 288894869
+          },
+          "peak_memory_bytes": 2945748992
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "8883df246a2fd7c7330a506f9aad88cd58c8083aec9000c0516ba2653a3cf1c9",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "8883df246a2fd7c7330a506f9aad88cd58c8083aec9000c0516ba2653a3cf1c9",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T092649Z-c43d6d595f97",
+          "run_hash": "32698e006c9b154c3526b3e165347ccf39191b2f45bd0f72093f597633774ea7"
+        }
+      }
+    },
+    {
+      "experiment": "femnist_flat",
+      "scenario": "base",
+      "seed": 0,
+      "max_gap": {
+        "accuracy": 0.00034622042700516165,
+        "macro_f1": 0.0003225654960756774
+      },
+      "passes": true,
+      "final": {
+        "flower": {
+          "accuracy": 0.5200230813618003,
+          "macro_f1": 0.15375217498516522
+        },
+        "onion": {
+          "accuracy": 0.5199076745527986,
+          "macro_f1": 0.15342960948908954
+        }
+      },
+      "final_weight_gap": 0.0014235526323318481,
+      "cost": {
+        "flower": {
+          "wall_seconds": 75.56264809996355,
+          "messages": {
+            "sent": 9600,
+            "bytes": 4387638780
+          },
+          "peak_memory_bytes": 922099712
+        },
+        "onion": {
+          "wall_seconds": 308.1023639999912,
+          "messages": {
+            "sent": 12663,
+            "bytes": 4975031893
+          },
+          "peak_memory_bytes": 1347973120
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "9a6d1fb00fb237e27a68579fceaa1213b70295ea677add86e378db6555910e8e",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "9a6d1fb00fb237e27a68579fceaa1213b70295ea677add86e378db6555910e8e",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T065505Z-1c3e4f28a69c",
+          "run_hash": "128389a720b436cdabd77545a91488232811cd01a5cca2fa96ef9a7586ed1355"
+        }
+      }
+    },
+    {
+      "experiment": "femnist_flat",
+      "scenario": "base",
+      "seed": 1,
+      "max_gap": {
+        "accuracy": 0.0002308136180034781,
+        "macro_f1": 0.00022165504290694305
+      },
+      "passes": true,
+      "final": {
+        "flower": {
+          "accuracy": 0.5174841315637623,
+          "macro_f1": 0.15223120417857988
+        },
+        "onion": {
+          "accuracy": 0.5174841315637623,
+          "macro_f1": 0.15223690567538375
+        }
+      },
+      "final_weight_gap": 0.0007828772068023682,
+      "cost": {
+        "flower": {
+          "wall_seconds": 76.41184849996353,
+          "messages": {
+            "sent": 9600,
+            "bytes": 4387638780
+          },
+          "peak_memory_bytes": 922304512
+        },
+        "onion": {
+          "wall_seconds": 310.04339469998376,
+          "messages": {
+            "sent": 12663,
+            "bytes": 4975031876
+          },
+          "peak_memory_bytes": 1347559424
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "9a6d1fb00fb237e27a68579fceaa1213b70295ea677add86e378db6555910e8e",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "9a6d1fb00fb237e27a68579fceaa1213b70295ea677add86e378db6555910e8e",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T065505Z-ba735a99493c",
+          "run_hash": "d695d028da9e129068b2665a35e53c23e0ef047ce36bc0d753e4f33ed0a465c0"
+        }
+      }
+    },
+    {
+      "experiment": "femnist_flat",
+      "scenario": "base",
+      "seed": 2,
+      "max_gap": {
+        "accuracy": 0.0004616272360069007,
+        "macro_f1": 0.00038770288040437806
+      },
+      "passes": true,
+      "final": {
+        "flower": {
+          "accuracy": 0.5194460473167917,
+          "macro_f1": 0.15342558604300943
+        },
+        "onion": {
+          "accuracy": 0.5197922677437968,
+          "macro_f1": 0.15357935104232406
+        }
+      },
+      "final_weight_gap": 0.0008200816810131073,
+      "cost": {
+        "flower": {
+          "wall_seconds": 114.06288769998355,
+          "messages": {
+            "sent": 9600,
+            "bytes": 4387638780
+          },
+          "peak_memory_bytes": 922255360
+        },
+        "onion": {
+          "wall_seconds": 350.73268670000834,
+          "messages": {
+            "sent": 12663,
+            "bytes": 4975031945
+          },
+          "peak_memory_bytes": 1346719744
+        }
+      },
+      "identity": {
+        "flower": {
+          "config_id": "9a6d1fb00fb237e27a68579fceaa1213b70295ea677add86e378db6555910e8e",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": null,
+          "run_hash": null
+        },
+        "onion": {
+          "config_id": "9a6d1fb00fb237e27a68579fceaa1213b70295ea677add86e378db6555910e8e",
+          "code_version": {
+            "commit": "395650fe9bb7698c4505bf9b7b9020c36fa3c07f",
+            "dirty": false
+          },
+          "run_id": "20261129T065752Z-8e3ef99d0d25",
+          "run_hash": "033fd123e7c2dfbc211687c89ceb43dfa91eeeacb98eaf6214126a613a8d9f90"
+        }
+      }
+    }
+  ]
+}

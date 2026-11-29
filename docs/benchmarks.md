@@ -47,8 +47,12 @@ The two sides do not do the same work:
 
 So a cost difference says what that machinery costs, not that one federation layer is faster.
 
+## Locating a failure
+
+`--aggregate float64` is a diagnostic, added after the first comparison failed. It leaves Flower's `FedAvg` and its loop unchanged, except that the weighted mean is computed as Onion-FL's `fedavg` does: in float64, with the clients in order, then cast back. Identical models under it mean the two federations differ only in the rounding of that sum.
+
 ## Comparisons
 
-| Datasets | Onion-FL experiment | Seeds | Results |
-|---|---|---|---|
-| FEMNIST (160 writers, MLP), CIFAR-10 (10 clients, Dir(0.5) and IID, NIID-Bench's CNN and recipe) | `experiments/femnist_flat.yaml`, `experiments/cifar10_cnn_aug.yaml` | 0–2 | [results/flower_benchmark/](../results/flower_benchmark/INDEX.md) |
+| Datasets | Onion-FL experiment | Seeds | Verdict | Results |
+|---|---|---|---|---|
+| FEMNIST (160 writers, MLP), CIFAR-10 (10 clients, Dir(0.5) and IID, NIID-Bench's CNN and recipe) | `experiments/femnist_flat.yaml`, `experiments/cifar10_cnn_aug.yaml` | 0–2 | FEMNIST and IID within 0.02. Dir(0.5) above it in 1–2 of 50 rounds per seed, up to 0.041. With the diagnostic, all three are bit-identical, so the only difference is Flower's float32 sum | [results/flower_benchmark/](../results/flower_benchmark/INDEX.md) |
