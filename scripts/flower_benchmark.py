@@ -20,12 +20,12 @@ changes (``docs/benchmarks.md``):
   that edge's RNG stream ``node_rng(seed, edge_id)``;
 - the metrics: each test subject scored, then ``reduce_reports``.
 
-It writes ``flower.json`` (identity, per-round metrics, wall time, bytes and
-peak memory) to ``--out``:
+It writes ``benchmark.json`` (identity, per-round metrics, wall time, bytes
+and peak memory) and the final ``model.npz`` to ``--out``:
 
-    python scripts/flower_reference.py experiments/cifar10_cnn_aug.yaml \\
+    python scripts/flower_benchmark.py experiments/cifar10_cnn_aug.yaml \\
         --scenario "data.datasets.cifar10.options.partition=iid" --seed 0 \\
-        --out runs_flower/cifar10_iid_0
+        --framework flower --out runs/benchmark/cifar10_iid_flower_0
 """
 
 from __future__ import annotations

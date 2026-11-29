@@ -6,7 +6,7 @@ accuracy and macro-F1, the largest weight gap of the final models, and both
 frameworks' costs. A pair passes when every round's gap is within the declared
 tolerance (0.02). Writes ``comparison.json``:
 
-    python scripts/flower_compare.py runs_benchmark --out results/flower_benchmark
+    python scripts/flower_compare.py runs/benchmark --out results/flower_benchmark
 """
 
 from __future__ import annotations
