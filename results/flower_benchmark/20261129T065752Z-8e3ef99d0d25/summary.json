@@ -1,0 +1,26 @@
+{
+  "rounds": 30,
+  "finished": true,
+  "t_virtual_end": 0.5934745250210924,
+  "wall_seconds": 350.73268670000834,
+  "messages": {
+    "sent": 12663,
+    "bytes": 4975031945,
+    "dropped": 0
+  },
+  "quorum_failed": 0,
+  "final": {
+    "global/*": {
+      "round": 30,
+      "accuracy": 0.5197922677437968,
+      "loss": 2.161014156164637,
+      "macro_f1": 0.15357935104232406
+    },
+    "global/femnist": {
+      "round": 30,
+      "accuracy": 0.5197922677437968,
+      "loss": 2.161014156164637,
+      "macro_f1": 0.15357935104232406
+    }
+  }
+}
