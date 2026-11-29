@@ -1,0 +1,51 @@
+# experiments/cifar10_cnn_aug.yaml on Dir(0.5) with two more partition draws
+# (issue #294). NIID-Bench draws a new partition in each trial (its init_seed seeds
+# partition_data), so its 68.2% averages several partitions; cifar10_cnn_aug keeps
+# partition_seed 0 for every seed, and that draw is the most label-skewed of the
+# first six (mean client label entropy 2.00 bits; 2.26-2.47 for seeds 1-5). This
+# run measures how much the draw moves FedAvg; nothing else changes.
+#
+#   onion_fl run experiments/cifar10_cnn_aug_partitions.yaml --workers 3
+name: cifar10_cnn_aug_partitions
+description: La receta de NIID-Bench en CIFAR-10 Dir(0,5) con otras dos particiones (partition_seed 1 y 2).
+topology:
+  name: cifar10_one_server
+  levels: [global, fog, edge]
+  root: {id: cloud, aggregator: fedavg, server_optimizer: replace}
+  fog:
+    defaults:
+      aggregator: fedavg
+      quorum: 1.0
+      link_up: {transport: mqtt, codec: npz, profile: lan}
+    nodes:
+      - {id: server}
+  edge:
+    link_up: {transport: mqtt, codec: npz, profile: lan}
+data:
+  datasets:
+    cifar10: {options: {partition: dirichlet_label, alpha: 0.5, clients: 10}}
+  roles:
+    seed: 0
+    scaler: none
+    overrides:
+      cifar10: {test: [test], val: []}
+learning:
+  model: {name: torch_module, module: niid_bench_cnn}
+  sharing: fedavg
+  trainer:
+    name: standard
+    local_epochs: 10
+    batch_size: 64
+    lr: 0.01
+    optimizer: sgd
+    momentum: 0.9
+    weight_decay: 1.0e-5
+    augment: [pad_crop, hflip]
+  init: random
+rounds: 50
+evaluation:
+  metrics: [loss, accuracy, macro_f1]
+  global: {every: 1}
+seeds: [0, 1, 2]
+sweep:
+  data.datasets.cifar10.options.partition_seed: [1, 2]
