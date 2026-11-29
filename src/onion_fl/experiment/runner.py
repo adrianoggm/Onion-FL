@@ -10,6 +10,7 @@ from __future__ import annotations
    under the root; then it runs inside a ``Run`` that writes ``runs/<run_id>/``.
 """
 
+import fnmatch
 import functools
 import hashlib
 import json
@@ -1778,12 +1779,20 @@ def run_experiment(
     evaluate: Callable[..., Any] | None = None,
     paused: bool = False,
 ) -> list[Path]:
-    """Run every scenario (or the one named ``only``); in parallel processes when ``workers > 1``."""
+    """Run every scenario, or those ``only`` names; in parallel when ``workers > 1``.
+
+    ``only`` is a scenario's name or a shell pattern over the names
+    (``*partition=iid*``), so a long sweep can run in batches.
+    """
     every = scenarios(config)
-    todo = [s for s in every if only is None or s.name == only]
+    todo = [
+        s
+        for s in every
+        if only is None or s.name == only or fnmatch.fnmatchcase(s.name, only)
+    ]
     if not todo:
         names = sorted({s.name for s in every})
-        raise ConfigError(f"no scenario named {only!r}; the scenarios are {names}")
+        raise ConfigError(f"no scenario matches {only!r}; the scenarios are {names}")
     return run_scenarios(todo, workers=workers, evaluate=evaluate, paused=paused)
 
 

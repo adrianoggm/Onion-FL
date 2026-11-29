@@ -459,6 +459,25 @@ def test_an_unknown_scenario_name_is_an_error(workspace: Path) -> None:
         run_experiment(config, only="nope")
 
 
+def test_a_shell_pattern_runs_a_batch_of_the_scenarios(workspace, monkeypatch):
+    import onion_fl.experiment.runner as runner
+
+    sweep = {"rounds": [1, 2, 3]}
+    config = parse_experiment(experiment(workspace, sweep=sweep))
+    batches = []
+    monkeypatch.setattr(
+        runner, "run_scenarios", lambda todo, **_: batches.append(todo) or []
+    )
+
+    run_experiment(config, only="rounds=[12]")  # a pattern
+    run_experiment(config, only="rounds=3")  # a name
+
+    assert [[s.name for s in b] for b in batches] == [
+        ["rounds=1", "rounds=2"],
+        ["rounds=3"],
+    ]
+
+
 def test_finetuned_scores_need_a_finetune_trainer(workspace: Path) -> None:
     raw = experiment(workspace, evaluation={"edge": {"models": ["finetuned"]}})
 

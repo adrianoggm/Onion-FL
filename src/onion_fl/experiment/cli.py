@@ -425,7 +425,9 @@ def parser() -> argparse.ArgumentParser:
 
     run = sub.add_parser("run", help="run an experiment")
     run.add_argument("experiment")
-    run.add_argument("--scenario", help="only the scenario with this name")
+    run.add_argument(
+        "--scenario", help="only the scenarios with this name or shell pattern"
+    )
     run.add_argument(
         "--backend",
         help="sim, local, emulated, distributed; overrides the experiment's",
