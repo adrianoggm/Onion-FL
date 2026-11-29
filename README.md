@@ -47,7 +47,7 @@ A framework to experiment with hierarchical federated learning (edge → fog →
 
 ### What the results can and can't support today
 
-- **Twenty experiments of the new framework have run on real data**, all committed in [§7](#7-results). They are the SWELL reference run, a SWELL + WESAD mixing sweep, the comparisons of personalisation, drift, robustness, privacy and server-side techniques, the comparison of two model families, the continuation of a trained model, two stream replays of SWELL + WESAD (without and with a replay memory), the triggers on those streams, the selection of the unlabelled objectives (a null result: nothing could be chosen), the continual benchmark (five baselines chosen on validation, then run on test, with sweeps and a promotion run), a FedAvg reference on 200 FEMNIST writers and LEAF's CNN on the same writers, FLamby's triangle on Fed-Heart-Disease, FedAvg on CIFAR-10 (Dir(0.5) and IID) with an MLP and with NIID-Bench's CNN (the CNN misses NIID-Bench by 15–18 points, most likely for lack of data augmentation), and the same federation over four simulated architectures of the continuum. Most have three seeds (Fed-Heart-Disease and the architectures have five, and the architectures' times come from an uncalibrated infrastructure), so many intervals overlap. A pre-registered pilot on FEMNIST (`sim`, 390 runs) tests whether the factorised predictor picks the wrong federation when a deadline couples participation and data weight.
+- **Twenty-one experiments of the new framework have run on real data**, all committed in [§7](#7-results). They are the SWELL reference run, a SWELL + WESAD mixing sweep, the comparisons of personalisation, drift, robustness, privacy and server-side techniques, the comparison of two model families, the continuation of a trained model, two stream replays of SWELL + WESAD (without and with a replay memory), the triggers on those streams, the selection of the unlabelled objectives (a null result: nothing could be chosen), the continual benchmark (five baselines chosen on validation, then run on test, with sweeps and a promotion run), a FedAvg reference on 200 FEMNIST writers and LEAF's CNN on the same writers, FLamby's triangle on Fed-Heart-Disease, FedAvg on CIFAR-10 (Dir(0.5) and IID) with an MLP and with NIID-Bench's CNN, without and with NIID-Bench's training recipe (with it, IID reproduces NIID-Bench and Dir(0.5) is 3.2 points short over three partition draws), and the same federation over four simulated architectures of the continuum. Most have three seeds (Fed-Heart-Disease and the architectures have five, and the architectures' times come from an uncalibrated infrastructure), so many intervals overlap. A pre-registered pilot on FEMNIST (`sim`, 390 runs) tests whether the factorised predictor picks the wrong federation when a deadline couples participation and data weight.
   - The reference run and the mixing sweep have no strong result. On SWELL, no model beats always predicting "stress" on the held-out subjects. On WESAD, the federated model reaches 0.77 accuracy where centralised logistic regression reaches 0.91.
   - In the technique comparisons, rerun with 10 paired seeds ([results/techniques_paired/](results/techniques_paired/INDEX.md)), FedDyn and SCAFFOLD beat FedAvg on WESAD under drift, and SCAFFOLD loses on SWELL. FedAdam, FedYogi and FedAdagrad beat FedAvg on both datasets. APFL's personal model and LG-FedAvg beat it on the edges (all with Holm-adjusted p ≤ 0.04). With 3 seeds, a strong sign-flip attack collapses FedAvg while norm clipping holds.
   - **Two pre-registered studies of the fog layer** ([docs/fog_layer.md](docs/fog_layer.md)): degradation × topology on WESAD and zone governance on SWELL + WESAD, 30 paired seeds each. The hierarchy gives the same model as flat FedAvg wherever the same updates arrive. It wins on WAN traffic, round time and resilience: strict quorums, fog crashes and cut links with `autonomy`. Per-zone sovereignty and defence cost nothing; per-zone central DP costs the protected zone 0.039.
@@ -724,7 +724,28 @@ Source: [results/cifar10_cnn/](results/cifar10_cnn/INDEX.md), `config_id` `c6d9b
 | Federated MLP, round 50 | 0.477 ± 0.003 | 0.534 ± 0.011 |
 | NIID-Bench FedAvg, simple CNN (published, not run here) | 0.682 ± 0.007 | 0.704 ± 0.002 |
 
-**The reproduction fails the ±3 point check:** it is 18.2 points short on Dir(0.5) and 15.1 on IID. The CNN overfits early (IID peaks at 0.573 at round 14; the test loss reaches 3.2–3.8 at round 50). NIID-Bench's code trains CIFAR-10 with a reflect pad, random crop and horizontal flip, and with weight decay 1e-5; this run has neither, because the framework has no training-time augmentation. That is the likely cause, not yet tested.
+**The reproduction fails the ±3 point check:** it is 18.2 points short on Dir(0.5) and 15.1 on IID. The CNN overfits early (IID peaks at 0.573 at round 14; the test loss reaches 3.2–3.8 at round 50). NIID-Bench's code trains CIFAR-10 with a reflect pad, random crop and horizontal flip, and with weight decay 1e-5; this run has neither, because the framework has no training-time augmentation. The next run tests that cause.
+
+### New framework: CIFAR-10 FedAvg with NIID-Bench's training recipe
+
+Source: [results/cifar10_cnn_aug/](results/cifar10_cnn_aug/INDEX.md), `config_id` `e025c2ef…` (Dir(0.5), draw 0), `8883df24…` (IID), `d2528af0…` and `d3f71b48…` (Dir(0.5), draws 1 and 2), `topology_id` `60f08e8d…`, commits `1ea37a0` and `a1adce1`. It is `experiments/cifar10_cnn_aug.yaml`: the CNN run above with NIID-Bench's recipe, set before the runs and not tuned:
+- pixels in [0, 1] (`scaler: none`);
+- `weight_decay` 1e-5;
+- training-time augmentation, a reflect pad of 4 with a random crop and a horizontal flip (`augment: [pad_crop, hflip]`).
+
+NIID-Bench draws a new partition in each trial, so `experiments/cifar10_cnn_aug_partitions.yaml` adds Dir(0.5) on two more `partition_seed`s.
+
+| Model | Dir(0.5) accuracy | IID accuracy |
+|---|---|---|
+| NIID-Bench recipe, round 50, partition draw 0 (mean ± 95% CI over 3 seeds) | 0.641 ± 0.033 | 0.707 ± 0.020 |
+| NIID-Bench recipe, mean over 3 partition draws of 3 seeds each | 0.650 ± 0.035 | — |
+| Federated NIID-Bench CNN without the recipe | 0.500 ± 0.007 | 0.553 ± 0.009 |
+| NIID-Bench FedAvg, simple CNN (published, not run here) | 0.682 ± 0.007 | 0.704 ± 0.002 |
+
+- **IID reproduces NIID-Bench:** 0.707, 0.3 points above.
+- **Dir(0.5) is 3.2 points short over three partition draws:** just outside the ±3 check, though NIID-Bench's 0.682 is inside the interval.
+- **The recipe was the main cause of the old gap.** It adds 14–15 points, and the test loss at round 50 falls from 3.2–3.8 to 0.85–1.02.
+- **The partition draw moves FedAvg by up to 2.5 points (0.641, 0.642, 0.666), but the label skew does not predict it:** the most skewed draw and a less skewed one score the same. What remains of the Dir(0.5) gap is not explained; NIID-Bench's own partitions are different draws.
 
 ### New framework: the deadline-coupling pilot
 

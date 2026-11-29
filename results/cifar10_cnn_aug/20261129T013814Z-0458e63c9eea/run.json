@@ -1,0 +1,236 @@
+{
+  "run_id": "20261129T013814Z-0458e63c9eea",
+  "topology_id": "60f08e8ddbcfa14cc1e8f3aacbffc97e7a2765ee375a4c063b7a7333953289ee",
+  "config_id": "d2528af0cd77f81a0bb95aa65b0762330ad6632857fd7374f56fcd3d148fa86b",
+  "backend": "sim",
+  "infrastructure_id": null,
+  "data_id": "e82e197f643e2158754c9d48e9b9b3b5d6fe9eacbcf767147739a984d0bf1c49",
+  "code_version": {
+    "commit": "a1adce1158705f8730f46c1a45ca2b692e1ae080",
+    "dirty": false
+  },
+  "seed": 1,
+  "scenario": "data.datasets.cifar10.options.partition_seed=1",
+  "started_at": "2026-11-29T01:38:14.809578+00:00",
+  "status": "finished",
+  "config": {
+    "name": "cifar10_cnn_aug_partitions",
+    "description": "La receta de NIID-Bench en CIFAR-10 Dir(0,5) con otras dos particiones (partition_seed 1 y 2).",
+    "topology": {
+      "name": "cifar10_one_server",
+      "levels": [
+        "global",
+        "fog",
+        "edge"
+      ],
+      "root": {
+        "id": "cloud",
+        "aggregator": "fedavg",
+        "server_optimizer": "replace"
+      },
+      "fog": {
+        "defaults": {
+          "aggregator": "fedavg",
+          "quorum": 1.0,
+          "link_up": {
+            "transport": "mqtt",
+            "codec": "npz",
+            "profile": "lan"
+          }
+        },
+        "nodes": [
+          {
+            "id": "server"
+          }
+        ]
+      },
+      "edge": {
+        "link_up": {
+          "transport": "mqtt",
+          "codec": "npz",
+          "profile": "lan"
+        }
+      }
+    },
+    "data": {
+      "datasets": {
+        "cifar10": {
+          "descriptor": null,
+          "options": {
+            "partition": "dirichlet_label",
+            "alpha": 0.5,
+            "clients": 10,
+            "partition_seed": 1
+          }
+        }
+      },
+      "roles": {
+        "test": 0.2,
+        "val": 0.0,
+        "overrides": {
+          "cifar10": {
+            "test": [
+              "test"
+            ],
+            "val": [],
+            "exclude": []
+          }
+        },
+        "seed": 0,
+        "local_val": 0.0,
+        "subjects_per_client": 1,
+        "scaler": "none",
+        "impute": "mean",
+        "drop_constant": true
+      },
+      "placement": {
+        "name": "mixing",
+        "alpha": 0.0
+      }
+    },
+    "learning": {
+      "model": {
+        "name": "torch_module",
+        "module": "niid_bench_cnn"
+      },
+      "sharing": "fedavg",
+      "trainer": {
+        "name": "standard",
+        "local_epochs": 10,
+        "batch_size": 64,
+        "lr": 0.01,
+        "optimizer": "sgd",
+        "momentum": 0.9,
+        "weight_decay": 1e-05,
+        "augment": [
+          "pad_crop",
+          "hflip"
+        ]
+      },
+      "init": "random"
+    },
+    "rounds": 50,
+    "evaluation": {
+      "metrics": [
+        "loss",
+        "accuracy",
+        "macro_f1"
+      ],
+      "edge": {
+        "every": null,
+        "models": [
+          "received",
+          "local"
+        ]
+      },
+      "aggregators": {
+        "every": null,
+        "aggregate_children": true,
+        "holdout": true
+      },
+      "global": {
+        "every": 1
+      }
+    },
+    "runtime": {
+      "mode": "sim",
+      "timeout": 3600.0,
+      "heartbeat": 10.0,
+      "codec": null
+    },
+    "sinks": [],
+    "paths": {
+      "topologies": "topologies",
+      "datasets": "datasets",
+      "runs": "runs",
+      "cache": "data/cache"
+    }
+  },
+  "diagnostic": {
+    "statistic": "label_divergence",
+    "covariance": 0.0,
+    "D": 0.0,
+    "statistics": {
+      "label_divergence": {
+        "covariance": 0.0,
+        "D": 0.0
+      },
+      "gradient_norm": {
+        "covariance": 0.0,
+        "D": 0.0
+      }
+    },
+    "participation": 1.0,
+    "floss": {
+      "participation": 1.0,
+      "rounds_factor": 1.0
+    },
+    "deadlines": [],
+    "unknown": [],
+    "edges": {
+      "cifar10-client_0": {
+        "p": 1.0,
+        "w": 0.10108,
+        "label_divergence": 0.605646899890296,
+        "gradient_norm": 0.40401527285575867
+      },
+      "cifar10-client_1": {
+        "p": 1.0,
+        "w": 0.10446,
+        "label_divergence": 0.6860110536960585,
+        "gradient_norm": 0.4171791076660156
+      },
+      "cifar10-client_2": {
+        "p": 1.0,
+        "w": 0.12626,
+        "label_divergence": 0.6692304685239056,
+        "gradient_norm": 0.4246676564216614
+      },
+      "cifar10-client_3": {
+        "p": 1.0,
+        "w": 0.10164,
+        "label_divergence": 0.9628717017678368,
+        "gradient_norm": 0.5547598004341125
+      },
+      "cifar10-client_4": {
+        "p": 1.0,
+        "w": 0.13774,
+        "label_divergence": 0.6306815214779161,
+        "gradient_norm": 0.41054031252861023
+      },
+      "cifar10-client_5": {
+        "p": 1.0,
+        "w": 0.10502,
+        "label_divergence": 0.4472630297137159,
+        "gradient_norm": 0.31449320912361145
+      },
+      "cifar10-client_6": {
+        "p": 1.0,
+        "w": 0.04208,
+        "label_divergence": 0.5712368576268737,
+        "gradient_norm": 0.3557632267475128
+      },
+      "cifar10-client_7": {
+        "p": 1.0,
+        "w": 0.10914,
+        "label_divergence": 0.531887577409665,
+        "gradient_norm": 0.4102884829044342
+      },
+      "cifar10-client_8": {
+        "p": 1.0,
+        "w": 0.10798,
+        "label_divergence": 1.0652569310410749,
+        "gradient_norm": 0.5764297246932983
+      },
+      "cifar10-client_9": {
+        "p": 1.0,
+        "w": 0.0646,
+        "label_divergence": 0.5841269189536625,
+        "gradient_norm": 0.44154635071754456
+      }
+    },
+    "seconds": 3.5168715000036173
+  },
+  "finished_at": "2026-11-29T02:26:05.338378+00:00",
+  "run_hash": "bf9da0d2f896ab291044084526c1c275d1e8d128707f9fd411cce252a5b39772"
+}
