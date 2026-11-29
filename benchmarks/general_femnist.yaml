@@ -1,0 +1,43 @@
+# onion-bench-general, phase 1 (issue #254): FEMNIST.
+#
+# benchmarks/general_femnist_leaf.yaml's LEAF setting (its CNN, plain SGD at
+# lr 1e-3, 5 minibatches of 10 a round, 1,000 rounds, raw pixels), with 8 of
+# the 160 training writers a round instead of 5, so that the flat and the
+# hierarchical topologies sample the same number: each fog takes 5 % of its
+# writers (topologies/general_femnist_*.yaml). Nothing here was tuned.
+#
+# - Flat: FedAvg, FedProx (mu = 0.01), SCAFFOLD and FedNova, the same local
+#   update.
+# - Hierarchical: FedAvg with two and four fogs.
+#
+# 30 runs. The CNN keeps one model per writer, so a run needs most of the
+# machine's memory: one at a time.
+#
+#   onion_fl run benchmarks/general_femnist.yaml
+name: general_femnist
+description: onion-bench-general, fase 1 en FEMNIST. FedAvg, FedProx, SCAFFOLD y FedNova en plano, y FedAvg con dos y cuatro fogs, con la configuración de LEAF.
+topology: general_femnist_flat
+data:
+  datasets:
+    femnist: {}
+  roles: {test: 0.2, scaler: none, drop_constant: false, seed: 0}
+  placement: {name: mixing, alpha: 1.0}
+learning:
+  model: {name: torch_module, module: leaf_femnist_cnn}
+  sharing: fedavg
+  trainer: &leaf {name: standard, optimizer: sgd, lr: 0.001, batch_size: 10, local_steps: 5}
+  server_optimizer: replace
+  init: random
+rounds: 1000
+evaluation:
+  metrics: [loss, accuracy, macro_f1]
+  global: {every: 10}
+seeds: [0, 1, 2, 3, 4]
+sweep:
+  topology,learning.trainer,learning.server_optimizer:
+    - [general_femnist_flat, *leaf, replace]  # FedAvg, the reference
+    - [general_femnist_flat, {<<: *leaf, name: fedprox, mu: 0.01}, replace]
+    - [general_femnist_flat, {<<: *leaf, name: scaffold}, scaffold]
+    - [general_femnist_flat, {<<: *leaf, name: fednova}, fednova]
+    - [general_femnist_two_fogs, *leaf, replace]
+    - [general_femnist_four_fogs, *leaf, replace]

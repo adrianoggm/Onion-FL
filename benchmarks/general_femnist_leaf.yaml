@@ -1,0 +1,46 @@
+# onion-bench-general, phase 1 (issue #254): FEMNIST, the published figure first.
+#
+# LEAF's FedAvg on FEMNIST (Caldas et al., 2018, arXiv 1812.01097v3, Table 2:
+# 74.72 % sample accuracy; setting in its appendix): its CNN, plain SGD at a
+# local lr of 1e-3 (no momentum or weight decay, as in its code), 5 minibatches
+# of 10 per round, 5 devices a round, 1,000 rounds, raw pixels.
+#
+# What differs from LEAF, declared before the runs:
+# - The writers: datasets/femnist.yaml's 200 fixed writers, 160 training and 40
+#   unseen test writers. LEAF does not state its Table 2 sample of writers,
+#   and its split reads both "60/20/20 per user" and "unseen test devices".
+# - Five seeds; LEAF does not state how many runs its figure averages.
+# - The model is evaluated every 10 rounds.
+#
+#   onion_fl run benchmarks/general_femnist_leaf.yaml
+name: general_femnist_leaf
+description: onion-bench-general, fase 1. La configuración de FedAvg de LEAF en FEMNIST (Tabla 2), para reproducir su 74,72 %.
+topology:
+  name: general_femnist_leaf
+  levels: [global, fog, edge]
+  root: {id: cloud, aggregator: fedavg, server_optimizer: replace}
+  fog:
+    defaults:
+      aggregator: fedavg
+      quorum: 1.0
+      participation: {name: fraction, p: 0.03125}  # 5 of the 160 writers
+      link_up: {transport: mqtt, codec: npz, profile: {preset: wifi, loss: 0.0}}
+    nodes:
+      - {id: server}
+  edge:
+    link_up: {transport: mqtt, codec: npz, profile: {preset: 4g, loss: 0.0}}
+data:
+  datasets:
+    femnist: {}
+  roles: {test: 0.2, scaler: none, drop_constant: false, seed: 0}
+  placement: {name: mixing, alpha: 1.0}
+learning:
+  model: {name: torch_module, module: leaf_femnist_cnn}
+  sharing: fedavg
+  trainer: {name: standard, optimizer: sgd, lr: 0.001, batch_size: 10, local_steps: 5}
+  init: random
+rounds: 1000
+evaluation:
+  metrics: [loss, accuracy, macro_f1]
+  global: {every: 10}
+seeds: [0, 1, 2, 3, 4]

@@ -1,0 +1,62 @@
+# onion-bench-general, phase 1 (issue #254): CIFAR-10.
+#
+# NIID-Bench's setting (Li et al., ICDE 2022, Table III), which
+# experiments/cifar10_cnn_aug.yaml reproduced on IID (#294): its simple CNN,
+# 10 clients that all train every round, 50 rounds of 10 local epochs, batch 64,
+# SGD at lr 0.01 with momentum 0.9 and weight decay 1e-5, augmentation, pixels
+# in [0, 1], and the official test batch. Nothing here was tuned.
+#
+# - Partitions: iid, dirichlet_label (Dir(0.5)) and label_skew with k = 2
+#   (NIID-Bench's #C=2), each on three partition draws (partition_seed 0-2,
+#   apart from the training seeds 0-4).
+# - Flat: FedAvg, FedProx (mu = 0.01, inside NIID-Bench's grid {0.001, 0.01,
+#   0.1, 1}; it reports the best mu per cell and its README names 0.01 for
+#   #C=2 and 0.001 for Dir(0.5)), SCAFFOLD and FedNova, with the same local
+#   update.
+# - Hierarchical: FedAvg with two and four fogs (topologies/general_*.yaml).
+#
+# 270 runs of about 50 minutes, three at a time. They run in batches, one per
+# partition (`--scenario` takes a shell pattern):
+#
+#   onion_fl run benchmarks/general_cifar10.yaml --workers 3 --scenario "*partition=iid*"
+name: general_cifar10
+description: onion-bench-general, fase 1 en CIFAR-10. FedAvg, FedProx, SCAFFOLD y FedNova en plano, y FedAvg con dos y cuatro fogs, con la receta de NIID-Bench.
+topology: general_flat
+data:
+  datasets:
+    cifar10: {options: {partition: iid, alpha: 0.5, k: 2, clients: 10}}
+  roles:
+    seed: 0
+    scaler: none
+    overrides:
+      cifar10: {test: [test], val: []}
+  placement: {name: mixing, alpha: 1.0}
+learning:
+  model: {name: torch_module, module: niid_bench_cnn}
+  sharing: fedavg
+  trainer: &recipe
+    name: standard
+    local_epochs: 10
+    batch_size: 64
+    lr: 0.01
+    optimizer: sgd
+    momentum: 0.9
+    weight_decay: 1.0e-5
+    augment: [pad_crop, hflip]
+  server_optimizer: replace
+  init: random
+rounds: 50
+evaluation:
+  metrics: [loss, accuracy, macro_f1]
+  global: {every: 1}
+seeds: [0, 1, 2, 3, 4]
+sweep:
+  data.datasets.cifar10.options.partition: [iid, dirichlet_label, label_skew]
+  data.datasets.cifar10.options.partition_seed: [0, 1, 2]
+  topology,learning.trainer,learning.server_optimizer:
+    - [general_flat, *recipe, replace]  # FedAvg, the reference
+    - [general_flat, {<<: *recipe, name: fedprox, mu: 0.01}, replace]
+    - [general_flat, {<<: *recipe, name: scaffold}, scaffold]
+    - [general_flat, {<<: *recipe, name: fednova}, fednova]
+    - [general_two_fogs, *recipe, replace]
+    - [general_four_fogs, *recipe, replace]

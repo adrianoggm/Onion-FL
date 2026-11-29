@@ -1,0 +1,19 @@
+# onion-bench-general (issue #254): FedAvg with four fogs under one cloud.
+# Lossless links, so only the simulated time and the bytes differ between the
+# topologies: the edges on 4G and the fogs on Wi-Fi (docs/fog_layer.md's
+# profiles), the npz codec for the CNNs' weights.
+name: general_four_fogs
+levels: [global, fog, edge]
+root: {id: cloud, aggregator: fedavg, server_optimizer: replace}
+fog:
+  defaults:
+    aggregator: fedavg
+    quorum: 1.0
+    link_up: {transport: mqtt, codec: npz, profile: {preset: wifi, loss: 0.0}}
+  nodes:
+    - {id: fog_0}
+    - {id: fog_1}
+    - {id: fog_2}
+    - {id: fog_3}
+edge:
+  link_up: {transport: mqtt, codec: npz, profile: {preset: 4g, loss: 0.0}}

@@ -1,0 +1,18 @@
+# onion-bench-general (issue #254): FEMNIST's FedAvg with two fogs under one cloud.
+# Each fog samples 5 % of its writers every round, floor(0.05 n + 0.5): 8 of
+# the 160 in every topology (8, 4 + 4, 2 + 2 + 2 + 2), as LEAF samples a few
+# devices a round. Links as topologies/general_flat.yaml.
+name: general_femnist_two_fogs
+levels: [global, fog, edge]
+root: {id: cloud, aggregator: fedavg, server_optimizer: replace}
+fog:
+  defaults:
+    aggregator: fedavg
+    quorum: 1.0
+    participation: {name: fraction, p: 0.05}
+    link_up: {transport: mqtt, codec: npz, profile: {preset: wifi, loss: 0.0}}
+  nodes:
+    - {id: fog_0}
+    - {id: fog_1}
+edge:
+  link_up: {transport: mqtt, codec: npz, profile: {preset: 4g, loss: 0.0}}
