@@ -48,7 +48,7 @@ dev = [
     "openpyxl>=3.1,<4",  # excel reader: .xlsx sheets of Stress-Predict and Nurse Stress
     "grpcio>=1.60,<2",  # gRPC transport tests (same pin as the grpc extra)
     "cryptography>=42,<51",  # throwaway certificates for the TLS tests
-    "pyarrow>=14,<27",  # parquet reader test
+    "pyarrow>=14,<28",  # parquet reader test
 ]
 # Onion-FL Studio: onion_fl serve
 studio = [
